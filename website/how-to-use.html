@@ -6,15 +6,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>
     // 처음 오는 방문자는 영어로 시작. 전에 국기를 눌러 고른 언어가 있으면 그 언어를 바로 적용
-    try { var l = localStorage.getItem('lang'); if (l !== 'ko' && l !== 'en') { l = 'en'; localStorage.setItem('lang', l); } document.documentElement.lang = l; } catch (e) {}
+    try { var l = localStorage.getItem('lang'); if (l !== 'ko' && l !== 'en') { l = /^ko\b/i.test(navigator.language || '') ? 'ko' : 'en'; localStorage.setItem('lang', l); } document.documentElement.lang = l; } catch (e) {}
   </script>
   <title>How to Use · BUTTON</title>
   <meta name="application-name" content="BUTTON">
   <meta name="apple-mobile-web-app-title" content="BUTTON">
   <meta property="og:site_name" content="BUTTON">
   <meta property="og:title" content="How to Use · BUTTON">
-  <meta name="description" content="How to use BUTTON: tap a button to copy its prompt, and follow button recipes to build what you need.">
-  <meta property="og:description" content="Tap a button to copy its prompt, and follow button recipes to build what you need.">
+  <meta name="description" content="How to use BUTTON: tap a button to see and copy its prompt, search by what you want to make, and follow button recipes to build what you need.">
+  <meta property="og:description" content="Tap a button to see and copy its prompt, and follow button recipes to build what you need.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://button.backtohome.kr/how-to-use.html">
   <meta property="og:image" content="https://button.backtohome.kr/assets/og-image.png">
@@ -63,7 +63,7 @@
     <article class="container howto-inner" data-lang-block="ko" lang="ko">
       <p class="eyebrow">How to Use</p>
       <h1>BUTTON 사용 방법</h1>
-      <p class="howto-lead">버튼을 누르면 AI에게 보낼 프롬프트가 복사돼요. 미리 아무것도 적지 않고 AI 채팅창에 붙여넣기만 하면, AI가 필요한 것을 먼저 물어봐요. 여러 버튼을 순서대로 쓰면 보고서, 발표자료 같은 결과물을 만들 수 있어요.</p>
+      <p class="howto-lead">버튼을 누르면 AI에게 보낼 프롬프트를 미리 보고 복사할 수 있어요. 미리 아무것도 적지 않고 AI 채팅창에 붙여넣기만 하면, AI가 필요한 것을 먼저 물어봐요. 여러 버튼을 순서대로 쓰면 보고서, 발표자료 같은 결과물을 만들 수 있어요.</p>
 
       <ol class="howto-steps">
         <li class="howto-step">
@@ -75,8 +75,9 @@
           <p>첫 화면에서 아래로 내리거나 맨 아래 <strong>버튼 보러 가기</strong>를 누르면 버튼이 나와요. 버튼은 모두 90개이고, 한 화면에 30개씩 세 화면으로 나뉘어 있어요. 화면 위에 몇 번부터 몇 번인지 나오고, 오른쪽의 <strong>01 · 31 · 61</strong>을 누르면 그 화면으로 바로 가요. PC에서는 마우스 휠을 한 번 굴릴 때마다 한 화면씩 넘어가요.</p>
         </li>
         <li class="howto-step">
-          <h2>버튼을 눌러 프롬프트 복사하기</h2>
-          <p>버튼을 누르면 그 버튼의 프롬프트가 클립보드에 복사되고, 화면 아래에 알림이 떠요. 한 번 복사한 버튼은 오른쪽 위에 작은 빨간 점이 남아서 어디까지 눌렀는지 알 수 있어요. PC에서는 버튼 위에 마우스를 올리면 프롬프트 앞부분을 미리 볼 수 있어요.</p>
+          <h2>버튼을 눌러 미리 보고 복사하기</h2>
+          <p>버튼을 누르면 아래에서 창이 올라와요. 이 버튼이 하는 일, AI가 먼저 물어볼 질문, 받게 될 결과물을 보고 <strong>프롬프트 복사</strong>를 누르면 클립보드에 복사돼요. 이 버튼이 들어간 레시피도 바로 열 수 있어요. 한 번 복사한 버튼은 작은 빨간 점이 남아서 어디까지 썼는지 알 수 있어요.</p>
+          <p>무엇을 눌러야 할지 모르겠다면 첫 화면의 <strong>무엇을 만들까요?</strong>에서 보고서, 이메일 같은 결과물을 고르거나, 오른쪽 위 <strong>검색</strong>에 하고 싶은 일을 적어 보세요. 맞는 레시피와 버튼을 함께 찾아 줘요.</p>
           <div class="howto-demo" aria-hidden="true">
             <span class="tile copied used"><span class="tile-num">03</span><span class="tile-label">아이디어 도출</span></span>
             <span class="howto-toast">프롬프트를 복사했어요</span>
@@ -114,7 +115,7 @@
     <article class="container howto-inner" data-lang-block="en" lang="en">
       <p class="eyebrow">How to Use</p>
       <h1>How to use BUTTON</h1>
-      <p class="howto-lead">Tap a button to copy a ready-made AI prompt, then paste it into the AI chat you use without typing anything first. The AI asks you for what it needs. Use several buttons in order to build deliverables like reports and pitch decks.</p>
+      <p class="howto-lead">Tap a button to preview and copy a ready-made AI prompt, then paste it into the AI chat you use without typing anything first. The AI asks you for what it needs. Use several buttons in order to build deliverables like reports and pitch decks.</p>
 
       <ol class="howto-steps">
         <li class="howto-step">
@@ -126,8 +127,9 @@
           <p>Scroll down from the first screen, or tap <strong>See the buttons</strong> at the bottom. There are 90 buttons, 30 per screen across three screens. Each screen shows its number range at the top, and tapping <strong>01 · 31 · 61</strong> on the right jumps straight to that screen. On a computer, each turn of the mouse wheel moves one screen.</p>
         </li>
         <li class="howto-step">
-          <h2>Tap to copy the prompt</h2>
-          <p>Tapping a button copies its prompt to your clipboard, and a notice appears at the bottom of the screen. Buttons you have copied keep a small red dot in the corner so you can see where you are. On a computer, hover over a button to preview the start of its prompt.</p>
+          <h2>Tap to preview and copy</h2>
+          <p>Tapping a button opens a panel that shows what the button does, the questions the AI will ask you first, and what you get. Tap <strong>Copy prompt</strong> to copy it to your clipboard, or open a recipe that uses the button. Buttons you have copied keep a small red dot so you can see where you are.</p>
+          <p>Not sure which button to use? Pick what you want to make under <strong>What do you want to make?</strong> on the first screen, or type what you need into <strong>Search</strong> at the top right. It finds matching recipes and buttons together.</p>
           <div class="howto-demo" aria-hidden="true">
             <span class="tile copied used"><span class="tile-num">03</span><span class="tile-label">Idea Brainstorm</span></span>
             <span class="howto-toast">Prompt copied</span>

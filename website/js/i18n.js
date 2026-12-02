@@ -26,7 +26,23 @@
       tile: '버튼',
       copied: '프롬프트를 복사했어요',
       noPrompt: '아직 입력된 프롬프트가 없어요',
-      copyFail: '복사하지 못했어요. 다시 눌러 주세요'
+      copyFail: '복사하지 못했어요. 다시 눌러 주세요',
+      sub: '복사해서 AI에 붙여넣으면, AI가 먼저 몇 가지 묻고 업무 문서를 써 주는 프롬프트 90개와 레시피 160개',
+      makeTitle: '무엇을 만들까요?',
+      chipReport: '보고서',
+      chipPlan: '기획·제안서',
+      chipEmail: '이메일',
+      chipSlides: '발표자료',
+      chipMarketing: '마케팅·SNS',
+      chipAnalysis: '분석',
+      search: '검색',
+      searchLabel: '버튼과 레시피 검색',
+      g1: '생각 열기',
+      g1d: '아이디어 · 기획 · 조사',
+      g2: '분석 · 다듬기',
+      g2d: '분석 틀 · 검토 · 문장 다듬기',
+      g3: '결과물 만들기',
+      g3d: '보고서 · 메일 · 발표 · 콘텐츠'
     },
     en: {
       skip: 'Skip to content',
@@ -42,7 +58,23 @@
       tile: 'Button',
       copied: 'Prompt copied',
       noPrompt: 'No prompt entered yet',
-      copyFail: 'Could not copy. Please try again'
+      copyFail: 'Could not copy. Please try again',
+      sub: '90 AI prompts and 160 recipes. Paste one into any AI chat, answer its few questions, and get the work document.',
+      makeTitle: 'What do you want to make?',
+      chipReport: 'Report',
+      chipPlan: 'Plan & proposal',
+      chipEmail: 'Email',
+      chipSlides: 'Slides',
+      chipMarketing: 'Marketing',
+      chipAnalysis: 'Analysis',
+      search: 'Search',
+      searchLabel: 'Search buttons and recipes',
+      g1: 'Start thinking',
+      g1d: 'Ideas · planning · research',
+      g2: 'Analyze & refine',
+      g2d: 'Frameworks · review · polish',
+      g3: 'Make the deliverable',
+      g3d: 'Reports · email · slides · content'
     }
   };
 
@@ -61,10 +93,10 @@
     var t = TEXT[lang];
     document.documentElement.lang = lang;
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
-      el.textContent = t[el.getAttribute('data-i18n')];
+      var v = t[el.getAttribute('data-i18n')]; if (v != null) el.textContent = v;
     });
     document.querySelectorAll('[data-i18n-label]').forEach(function (el) {
-      el.setAttribute('aria-label', t[el.getAttribute('data-i18n-label')]);
+      var v = t[el.getAttribute('data-i18n-label')]; if (v != null) el.setAttribute('aria-label', v);
     });
     document.querySelectorAll('.lang-btn').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
@@ -131,6 +163,7 @@
       rows = parse(res);
       store(CACHE_KEY, JSON.stringify(rows));
       apply();
+      document.dispatchEvent(new Event('buttons:loaded'));
     };
     script.onerror = cleanup;
     setTimeout(function () { if (!done) cleanup(); }, 10000);
@@ -196,16 +229,40 @@
       return ok;
     });
   }
+  // 버튼 하나의 이름·프롬프트 (미리보기 창과 검색이 씀). 시트를 아직 못 읽었으면 prompt가 빈 문자열
+  function getButton(n) {
+    var tile = tiles[n - 1];
+    if (!tile) return null;
+    var row = rows[n] || {};
+    var label = tile.querySelector('.tile-label');
+    return {
+      n: n,
+      name: label ? label.textContent : '',
+      nameKo: (row.ko || tile.getAttribute('data-ko') || '').replace(/^\s*\d+\s*[.)]\s*/, ''),
+      nameEn: (row.en || tile.getAttribute('data-en') || '').replace(/^\s*\d+\s*[.)]\s*/, ''),
+      prompt: tile.getAttribute('data-prompt') || '',
+      promptKo: row.promptKo || '',
+      promptEn: row.promptEn || ''
+    };
+  }
+
   window.ButtonApp = {
-    copyButton: function (n) { return copyTile(tiles[n - 1], 'recipe'); },
+    // source: 'recipe'(레시피 사이드바, 기본) 또는 'preview'(미리보기 창)
+    copyButton: function (n, source) { return copyTile(tiles[n - 1], source || 'recipe'); },
+    getButton: getButton,
+    count: tiles.length,
+    lang: function () { return lang; },
     copyText: copy,
     toast: showToast
   };
 
-  tiles.forEach(function (tile) {
+  // 버튼을 누르면 바로 복사하지 않고 미리보기 창(js/finder.js)을 엶:
+  // AI가 무엇을 묻고 무엇이 나오는지 본 뒤 복사. finder.js가 없으면 예전처럼 바로 복사
+  tiles.forEach(function (tile, i) {
     tile.addEventListener('click', function (e) {
       e.preventDefault();
-      copyTile(tile);
+      if (window.Finder && window.Finder.preview) window.Finder.preview(i + 1, 'tile');
+      else copyTile(tile);
     });
   });
 
