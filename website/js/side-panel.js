@@ -172,7 +172,14 @@
           btn.addEventListener('click', function () {
             if (!window.ButtonApp) return;
             window.ButtonApp.copyButton(parseInt(p.num, 10)).then(function (ok) {
-              if (ok) { done[key] = true; item.classList.add('done'); }
+              if (!ok) return;
+              var first = !done[key];
+              done[key] = true; item.classList.add('done');
+              if (!first || !window.gtag) return;
+              // 구글 애널리틱스: 레시피 몇 번째 단계까지 왔는지, 모든 단계를 복사했는지
+              gtag('event', 'recipe_step_copy', { recipe_number: no, step: si, steps_total: parts.length - 1 });
+              var all = parts.every(function (x, xi) { return !step(x).num || done[ri + ':' + xi]; });
+              if (all) gtag('event', 'recipe_complete', { recipe_number: no });
             });
           });
           item.appendChild(btn);
@@ -257,6 +264,27 @@
     var stuck = filtersEl.offsetHeight - parseFloat(getComputedStyle(scroller).paddingTop);
     scroller.scrollTop += li.getBoundingClientRect().top - scroller.getBoundingClientRect().top - stuck - 12;
   }
+
+  // 검색·미리보기 창(js/finder.js)에서 쓰는 창구
+  window.RecipePanel = {
+    // 레시피 목록: [{ no, name, cat, nameKo, nameEn, catKo, catEn, steps: [버튼 번호...], text: 검색용 글 }]
+    list: function () {
+      return rows.map(function (r) {
+        var d = recipe(r);
+        var nums = [];
+        String(r[3] || r[7] || '').split('➔').forEach(function (s) { var p = step(s); if (p.num) nums.push(parseInt(p.num, 10)); });
+        return { no: recipeNo(r), name: d.name, cat: d.cat, nameKo: r[2], nameEn: r[6], catKo: r[1], catEn: r[5], steps: nums, text: r.join(' ') };
+      }).filter(function (x) { return x.no && x.name; });
+    },
+    // 사이드바를 열고 레시피 n으로 스크롤 (전체 카테고리로 바꿔서)
+    open: function (n) {
+      target = n; category = -1; userScrolled = false;
+      render();
+      setOpen(true);
+      tab.classList.remove('peek');
+      requestAnimationFrame(goToTarget);
+    }
+  };
 
   try { var cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); if (cached && cached.length) rows = cached; } catch (e) {}
   render();

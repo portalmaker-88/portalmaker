@@ -31,7 +31,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
   let lockedUntil = 0;
 
   addEventListener('wheel', (e) => {
-    if (e.target.closest && e.target.closest('.side-panel')) return; // 사이드바 위에서는 사이드바만 스크롤
+    if (e.target.closest && e.target.closest('.side-panel, .sheet')) return; // 사이드바·검색·미리보기 창 위에서는 그 안만 스크롤 // 사이드바 위에서는 사이드바만 스크롤
     if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || Math.abs(e.deltaY) < 4) return;
     const pages = [...document.querySelectorAll(SEL)].filter((p) => p.offsetHeight > 0);
     const top = headerH();
