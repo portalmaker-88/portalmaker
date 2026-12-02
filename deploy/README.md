@@ -43,10 +43,20 @@ bash ~/portalmaker/deploy/update.sh
 ```
 `git pull` 로 최신 내용을 받고 `/var/www/website` 에 반영합니다. Nginx 재시작은 필요 없습니다.
 
+### 자동 반영 (권장)
+서버에서 아래를 **한 번만** 실행하면, 이후 GitHub main 에 합쳐진 변경이 2분 안에 저절로 사이트에 반영됩니다.
+```bash
+cd ~/portalmaker && git pull && bash deploy/install-auto-update.sh
+```
+- 반영 기록: `~/portalmaker-deploy.log`
+- 지금 올라간 버전: https://button.backtohome.kr/version.txt
+- 끄기: `crontab -l | grep -v auto-update.sh | crontab -`
+
 ## 파일 설명
 - `nginx-site.conf`: Nginx 사이트 설정 (캐시, gzip, 숨김 파일 차단 포함)
 - `setup-server.sh`: 서버 최초 설정 스크립트
 - `update.sh`: 서버에서 git pull 후 사이트에 반영하는 스크립트
+- `auto-update.sh`, `install-auto-update.sh`: main 에 새 커밋이 있으면 2분마다 자동으로 update.sh 를 실행 (크론)
 - `fix-tunnel.sh`: Cloudflare 터널 사용 시 무한 리디렉션을 없애는 스크립트
 - `make-usb.sh`, `tunnel-token.sh`, `migrate-server.sh`: 서버를 다른 컴퓨터로 옮길 때 쓰는 스크립트 (아래 참고)
 

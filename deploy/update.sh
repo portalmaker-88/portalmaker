@@ -23,6 +23,8 @@ fi
 # CSS·JS 주소 끝의 ?v=dev 를 커밋 번호로 바꿔, 브라우저·Cloudflare가 예전 파일을 쓰지 않게 함
 VERSION="$(git -C "$REPO" rev-parse --short HEAD)"
 find "$SITE_DIR" -name '*.html' -exec sed -i "s/?v=dev/?v=$VERSION/g" {} +
+# 지금 사이트에 올라간 버전 (https://button.backtohome.kr/version.txt 로 확인)
+echo "$VERSION $(date '+%F %T')" > "$SITE_DIR/version.txt"
 echo "업데이트 완료 (버전 $VERSION)"
 exit
 }
