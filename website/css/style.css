@@ -668,3 +668,95 @@ html.sheet-open { overflow: hidden; scroll-snap-type: none; }
 .sr-more { margin-top: 8px; padding: .5rem .9rem; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--cream-2); font: inherit; font-size: .85rem; cursor: pointer; }
 /* 휴대폰: 왼쪽 끝 레시피 탭이 첫 화면 글씨를 가리지 않게 글을 조금 안쪽으로 */
 @media (max-width: 600px) { .hero-copy { padding-left: 46px; } .hero { padding-bottom: 88px; } }
+
+/* ===== 2단계 레시피 중심 (2026-12): 헤더 레시피 버튼, 첫 화면 레시피 섹션, 레시피 진행기 (js/finder.js) ===== */
+/* 휴대폰 헤더: 검색은 아이콘만, 아주 좁으면 레시피도 아이콘만 */
+@media (max-width: 480px) {
+  .header-actions { gap: 6px; }
+  .search-btn:not(.recipes-btn) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .search-btn:not(.recipes-btn) { padding: 0 9px; }
+  .lang-btn { width: 38px; }
+}
+@media (max-width: 360px) { .recipes-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); } .recipes-btn { padding: 0 9px; } }
+
+/* 첫 화면 다음 한 장: 레시피 */
+.recipes-home {
+  scroll-snap-align: start; scroll-snap-stop: always;
+  min-height: calc(100svh - var(--header-h));
+  display: flex; align-items: center;
+  padding: clamp(16px, 4vh, 48px) 0;
+}
+.recipes-home-inner { width: min(100%, 980px); }
+.recipes-home .page-label { justify-content: flex-start; }
+.recipes-home-title { font-size: clamp(1.3rem, 4.2vw, 2rem); margin: 0 0 .5rem; text-wrap: balance; }
+.recipes-home-lead { color: var(--cream-2); max-width: 46ch; margin: 0 0 1.1rem; font-size: clamp(.9rem, 2.2vw, 1rem); }
+.home-recipes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.hr-card {
+  display: flex; flex-direction: column; gap: 3px; width: 100%; height: 100%; text-align: left;
+  padding: .8rem .95rem; border: 1px solid var(--line); border-radius: 12px;
+  background: rgba(20, 20, 19, .82); color: var(--cream); font: inherit; cursor: pointer;
+  transition: border-color .15s, background-color .15s;
+}
+.hr-card:hover { border-color: var(--accent); background: var(--accent-bg); }
+.hr-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hr-card.is-continue { border-color: var(--accent); background: var(--accent-bg); }
+.hr-no { font-family: var(--font-mono); font-size: .75rem; color: var(--accent-soft); }
+.hr-name { font-weight: 700; line-height: 1.4; }
+.hr-sub { font-size: .8rem; color: var(--muted); }
+.recipes-home-all {
+  margin-top: 14px; min-height: 42px; padding: .5rem 1.1rem;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--ink-1); color: var(--cream);
+  font: inherit; font-weight: 600; font-size: .92rem; cursor: pointer;
+}
+.recipes-home-all:hover { border-color: var(--muted); }
+@media (max-width: 600px) {
+  .home-recipes { grid-template-columns: 1fr; gap: 8px; }
+  .hr-card { padding: .65rem .85rem; }
+  .hr-name { font-size: .95rem; }
+}
+
+/* 사이드바 레시피 카드의 "단계별로 진행하기" */
+.recipe-run {
+  display: block; width: 100%; margin: .2rem 0 .7rem; min-height: 40px; padding: .45rem .8rem;
+  border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-bg); color: var(--cream);
+  font: inherit; font-weight: 700; font-size: .9rem; text-align: left; cursor: pointer;
+}
+.recipe-run:hover { filter: brightness(1.15); }
+
+/* 레시피 진행기 */
+.rn-meta { display: flex; gap: .5rem; align-items: baseline; margin: 0 0 .25rem; padding-right: 44px; }
+.rn-no { font-family: var(--font-mono); font-size: .8rem; color: var(--accent-soft); }
+.rn-cat { font-size: .8rem; color: var(--muted); }
+.rn-title { font-size: 1.25rem; margin: 0 0 .8rem; padding-right: 30px; }
+.rn-progress { height: 8px; border-radius: 999px; background: var(--ink-2); overflow: hidden; }
+.rn-progress-fill { display: block; height: 100%; background: var(--accent); border-radius: inherit; transition: width .3s; }
+.rn-progress-text { font-size: .8rem; color: var(--muted); margin: .35rem 0 .8rem; }
+.rn-ready { display: flex; flex-direction: column; gap: 2px; padding: .7rem .85rem; margin-bottom: .8rem; border: 1px dashed var(--line); border-radius: 10px; font-size: .9rem; color: var(--cream-2); }
+.rn-ready strong { color: var(--cream); font-size: .85rem; }
+.rn-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rn-step-btn {
+  display: flex; align-items: center; gap: .75rem; width: 100%; text-align: left;
+  padding: .6rem .8rem; border: 1px solid var(--line-soft); border-radius: 10px;
+  background: var(--ink-0); color: var(--cream); font: inherit; cursor: pointer;
+}
+.rn-step-btn:hover { border-color: var(--line); background: var(--ink-2); }
+.rn-step-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.rn-step-n { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 999px; border: 1px solid var(--line); font-family: var(--font-mono); font-weight: 600; font-size: .85rem; color: var(--cream-2); }
+.rn-step-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.rn-step-label { font-weight: 600; line-height: 1.35; }
+.rn-step-sub { font-family: var(--font-mono); font-size: .72rem; color: var(--muted); }
+.rn-check { flex: none; width: 20px; height: 20px; color: #6fbf73; opacity: 0; }
+.rn-step.is-done .rn-check { opacity: 1; }
+.rn-step.is-done .rn-step-n { background: #2f5d3a; border-color: #2f5d3a; color: #fff; }
+.rn-step.is-done .rn-step-label { color: var(--cream-2); }
+.rn-step.is-next .rn-step-btn { border-color: var(--accent); }
+.rn-step.is-next .rn-step-n { border-color: var(--accent); color: var(--accent-soft); }
+.rn-actions { margin-top: 1rem; }
+.rn-next { width: 100%; }
+.rn-howto { font-size: .82rem; color: var(--muted); margin: .5rem 0 0; }
+.rn-done { font-weight: 700; color: #9fd8a2; margin: 0 0 .4rem; }
+.rn-link { background: none; border: 0; padding: 0; color: var(--cream-2); text-decoration: underline; font: inherit; font-size: .9rem; cursor: pointer; }
+.rn-all { margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--line-soft); }
+.rn-all-btn { min-height: 42px; padding: .5rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--ink-0); color: var(--cream); font: inherit; font-weight: 600; font-size: .92rem; cursor: pointer; }
+.rn-all-btn:hover { border-color: var(--muted); }
+.rn-all-hint { font-size: .8rem; color: var(--muted); margin: .4rem 0 0; }
