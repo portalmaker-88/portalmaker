@@ -13,8 +13,8 @@
   var CACHE_KEY = 'sheet-recipes';
 
   var TEXT = {
-    ko: { title: '버튼 레시피', intro: '번호를 위에서부터 차례로 누르면 프롬프트가 복사돼요. 같은 AI 대화에 이어서 붙여넣고, AI가 질문하면 답한 뒤 다음 번호로 넘어가세요.', all: '전체', filters: '카테고리', input: '답변', open: '버튼 레시피 열기', close: '버튼 레시피 닫기', tab: '레시피', copy: '버튼 {n} 프롬프트 복사', share: '공유', shareLabel: '레시피 {n} 공유하기', linkCopied: '레시피 링크를 복사했어요', linkFail: '링크를 복사하지 못했어요' },
-    en: { title: 'Button Recipes', intro: 'Tap the numbers from top to bottom to copy each prompt and paste it into the same AI chat. When the AI asks questions, answer them, then move to the next number.', all: 'All', filters: 'Categories', input: 'Answer', open: 'Open button recipes', close: 'Close button recipes', tab: 'RECIPES', copy: 'Copy button {n} prompt', share: 'Share', shareLabel: 'Share recipe {n}', linkCopied: 'Recipe link copied', linkFail: 'Could not copy the link' }
+    ko: { title: '버튼 레시피', intro: '번호를 위에서부터 차례로 누르면 프롬프트가 복사돼요. 같은 AI 대화에 이어서 붙여넣고, AI가 질문하면 답한 뒤 다음 번호로 넘어가세요.', all: '전체', filters: '카테고리', input: '답변', open: '버튼 레시피 열기', close: '버튼 레시피 닫기', tab: '레시피', copy: '버튼 {n} 프롬프트 복사', share: '공유', shareLabel: '레시피 {n} 공유하기', linkCopied: '레시피 링크를 복사했어요', linkFail: '링크를 복사하지 못했어요', start: '▶ 단계별로 진행하기', resume: '▶ 이어서 하기 ({a}/{b})' },
+    en: { title: 'Button Recipes', intro: 'Tap the numbers from top to bottom to copy each prompt and paste it into the same AI chat. When the AI asks questions, answer them, then move to the next number.', all: 'All', filters: 'Categories', input: 'Answer', open: 'Open button recipes', close: 'Close button recipes', tab: 'RECIPES', copy: 'Copy button {n} prompt', share: 'Share', shareLabel: 'Share recipe {n}', linkCopied: 'Recipe link copied', linkFail: 'Could not copy the link', start: '▶ Go step by step', resume: '▶ Continue ({a}/{b})' }
   };
 
   var panel = document.getElementById('side-panel');
@@ -28,7 +28,13 @@
   var tabLabel = document.getElementById('panel-tab-label');
 
   var rows = window.RECIPES_SNAPSHOT || []; // 시트 한 줄 = 문자열 8칸
-  var done = {}; // 복사한 단계: "레시피 줄 순번:단계 순번" → true (언어를 바꿔도 유지, 새로고침하면 사라짐)
+  // 레시피 진행 상황: 복사한 단계를 기기에 저장 (새로고침·다음 방문에도 유지, 언어를 바꿔도 유지)
+  // { "12": { d: [1, 2], t: 마지막으로 복사한 시각 } }  d = 복사한 단계 순번(레시피 칸을 ➔로 나눈 순번)
+  var PROGRESS_KEY = 'recipe-progress';
+  var progress = {};
+  try { progress = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}') || {}; } catch (e) { progress = {}; }
+  function saveProgress() { try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (e) {} }
+  function isDone(no, si) { var p = progress[no]; return !!(p && p.d.indexOf(si) >= 0); }
   var category = -1; // 고른 카테고리 순번 (-1 = 전체). 언어가 바뀌어도 같은 카테고리가 유지되게 순번으로 기억
   var target = linkedRecipe(); // 공유 링크로 들어온 레시피 번호 (강조 표시). 없으면 0
   var userScrolled = false; // 시트를 새로 받아와도, 방문자가 이미 스크롤했으면 위치를 건드리지 않음
@@ -153,6 +159,15 @@
       li.appendChild(el('h3', 'recipe-name', d.name));
 
       var parts = d.steps.split('➔').map(function (s) { return s.trim(); }).filter(Boolean);
+      if (no) { // 진행기(js/finder.js)는 이 파일 다음에 실리므로, 누를 때 찾음
+        var run = el('button', 'recipe-run');
+        run.type = 'button';
+        var doneCount = parts.filter(function (x, xi) { return step(x).num && isDone(no, xi); }).length;
+        var total = parts.filter(function (x) { return step(x).num; }).length;
+        run.textContent = doneCount ? t.resume.replace('{a}', doneCount).replace('{b}', total) : t.start;
+        run.addEventListener('click', function () { if (window.Finder && window.Finder.recipe) window.Finder.recipe(no, 'panel'); });
+        li.appendChild(run);
+      }
       var ol = el('ol', 'recipe-steps');
       parts.forEach(function (s, si) {
         var p = step(s);
@@ -161,8 +176,7 @@
           item.appendChild(el('span', 'step-badge', t.input));
           item.appendChild(el('span', 'step-label', p.label));
         } else {
-          var key = ri + ':' + si;
-          if (done[key]) item.classList.add('done');
+          if (isDone(no, si)) item.classList.add('done');
           var btn = el('button', 'step-btn');
           btn.type = 'button';
           btn.setAttribute('aria-label', t.copy.replace('{n}', p.num) + ' (' + p.label + ')');
@@ -173,13 +187,8 @@
             if (!window.ButtonApp) return;
             window.ButtonApp.copyButton(parseInt(p.num, 10)).then(function (ok) {
               if (!ok) return;
-              var first = !done[key];
-              done[key] = true; item.classList.add('done');
-              if (!first || !window.gtag) return;
-              // 구글 애널리틱스: 레시피 몇 번째 단계까지 왔는지, 모든 단계를 복사했는지
-              gtag('event', 'recipe_step_copy', { recipe_number: no, step: si, steps_total: parts.length - 1 });
-              var all = parts.every(function (x, xi) { return !step(x).num || done[ri + ':' + xi]; });
-              if (all) gtag('event', 'recipe_complete', { recipe_number: no });
+              item.classList.add('done');
+              markDone(no, si, 'panel');
             });
           });
           item.appendChild(btn);
@@ -247,6 +256,7 @@
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(rows)); } catch (e) {}
       var keep = target && !userScrolled;
       render();
+      document.dispatchEvent(new Event('recipes:loaded'));
       if (keep) goToTarget();
     };
     script.onerror = cleanup;
@@ -265,8 +275,59 @@
     scroller.scrollTop += li.getBoundingClientRect().top - scroller.getBoundingClientRect().top - stuck - 12;
   }
 
+  // 레시피 한 줄을 현재 언어로 자세히: 첫 질문에 답할 것(first) + 단계 목록
+  function detail(no) {
+    for (var i = 0; i < rows.length; i++) {
+      if (recipeNo(rows[i]) !== no) continue;
+      var d = recipe(rows[i]);
+      var first = '', steps = [];
+      d.steps.split('➔').map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (x, si) {
+        var p = step(x);
+        if (p.num) steps.push({ si: si, num: parseInt(p.num, 10), label: p.label });
+        else if (!first) first = p.label.replace(/^(AI 첫 질문에 답할 것|Answer the AI's first question)\s*:\s*/i, '');
+      });
+      return { no: no, name: d.name, cat: d.cat, first: first, steps: steps };
+    }
+    return null;
+  }
+
+  // 단계 하나를 복사했다고 기록. 구글 애널리틱스에 단계·완주를 보내고, 사이드바와 진행기(finder.js)가 다시 그리게 알림
+  function markDone(no, si, source) {
+    var p = progress[no] || (progress[no] = { d: [], t: 0 });
+    var first = p.d.indexOf(si) < 0;
+    if (first) p.d.push(si);
+    p.t = Date.now();
+    saveProgress();
+    var r = detail(no);
+    var total = r ? r.steps.length : 0;
+    var complete = !!r && r.steps.every(function (x) { return p.d.indexOf(x.si) >= 0; });
+    if (first && window.gtag) {
+      gtag('event', 'recipe_step_copy', { recipe_number: no, step: si, steps_total: total, source: source || 'panel' });
+      if (complete) gtag('event', 'recipe_complete', { recipe_number: no, source: source || 'panel' });
+    }
+    document.dispatchEvent(new CustomEvent('recipe:progress', { detail: { no: no } }));
+    return { first: first, complete: complete };
+  }
+
+  document.addEventListener('recipe:progress', function () { if (isOpen()) render(); });
+
   // 검색·미리보기 창(js/finder.js)에서 쓰는 창구
   window.RecipePanel = {
+    detail: detail,
+    isDone: isDone,
+    markDone: markDone,
+    // 진행 기록 지우기 (처음부터 다시)
+    reset: function (no) { delete progress[no]; saveProgress(); document.dispatchEvent(new CustomEvent('recipe:progress', { detail: { no: no } })); },
+    // 진행 중인(시작했지만 끝내지 않은) 레시피, 최근 것부터
+    inProgress: function () {
+      return Object.keys(progress).map(Number).map(function (no) {
+        var r = detail(no);
+        if (!r || !r.steps.length) return null;
+        var n = r.steps.filter(function (x) { return isDone(no, x.si); }).length;
+        return n && n < r.steps.length ? { no: no, name: r.name, done: n, total: r.steps.length, t: progress[no].t } : null;
+      }).filter(Boolean).sort(function (a, b) { return b.t - a.t; });
+    },
+    close: function () { setOpen(false); },
     // 레시피 목록: [{ no, name, cat, nameKo, nameEn, catKo, catEn, steps: [버튼 번호...], text: 검색용 글 }]
     list: function () {
       return rows.map(function (r) {

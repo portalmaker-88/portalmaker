@@ -27,7 +27,22 @@
       more: '더 보기',
       none: '찾는 결과가 없어요. 다른 말로 검색해 보세요.',
       hint: '만들고 싶은 결과물이나 하고 싶은 일을 적어 보세요.',
-      steps: '단계'
+      steps: '단계',
+      ready: '시작하기 전에',
+      readyText: 'AI가 첫 질문으로 "{x}"을(를) 물어봐요. 미리 생각해 두거나 자료를 준비해 두세요.',
+      howto: '같은 AI 대화에 차례로 붙여넣으세요. AI가 질문하면 답하고, 결과가 나오면 다음 단계로 넘어가요.',
+      stepN: '{n}단계',
+      copyStep: '{n}단계 복사: {label}',
+      copyAgain: '다시 복사',
+      allDone: '모든 단계를 복사했어요. AI 대화에서 결과물을 확인하세요.',
+      restart: '처음부터 다시',
+      copyAll: '전체를 한 번에 복사',
+      copyAllHint: '단계를 하나로 묶은 긴 프롬프트예요. AI가 한 단계씩 진행하고, "다음"이라고 하면 넘어가요.',
+      copiedAll: '전체 레시피를 복사했어요. AI 채팅에 붙여넣으세요',
+      share: '공유',
+      progressLabel: '{a}/{b}단계 완료',
+      allHead: '아래 {n}단계를 차례로 진행해서 "{name}"을(를) 완성해 주세요.\n- 한 번에 한 단계만 진행하고, 단계가 끝나면 결과를 보여 준 뒤 멈춰 주세요. 제가 "다음"이라고 하면 다음 단계로 넘어가요.\n- 앞 단계에서 이미 답한 내용은 다시 묻지 말고 이어서 써 주세요.\n- 1단계를 시작하기 전에 필요한 질문부터 해 주세요.',
+      allStep: '[{n}단계: {label}]'
     },
     en: {
       asks: 'The AI will ask you first',
@@ -46,7 +61,22 @@
       more: 'Show more',
       none: 'Nothing found. Try other words.',
       hint: 'Type what you want to make or do.',
-      steps: 'steps'
+      steps: 'steps',
+      ready: 'Before you start',
+      readyText: 'The AI will first ask you about: {x}. Think about it or have your material ready.',
+      howto: 'Paste each step into the same AI chat. Answer the AI\'s questions, and move on once you have the result.',
+      stepN: 'Step {n}',
+      copyStep: 'Copy step {n}: {label}',
+      copyAgain: 'Copy again',
+      allDone: 'All steps copied. Check the result in your AI chat.',
+      restart: 'Start over',
+      copyAll: 'Copy all steps at once',
+      copyAllHint: 'One long prompt with every step. The AI goes one step at a time and moves on when you say "next".',
+      copiedAll: 'Whole recipe copied. Paste it into your AI chat',
+      share: 'Share',
+      progressLabel: '{a} of {b} steps done',
+      allHead: 'Work through the {n} steps below, in order, to produce "{name}".\n- Do one step at a time. When a step is done, show the result and stop. Move to the next step when I say "next".\n- Do not ask again for anything I already answered in an earlier step; build on it.\n- Before step 1, ask me what you need first.',
+      allStep: '[Step {n}: {label}]'
     }
   };
 
@@ -162,10 +192,8 @@
   }
 
   function openRecipe(no, from) {
-    if (openSheet) openSheet.hide(true);
-    lastFocus = null;
-    track('search_select', { result_type: 'recipe', recipe_number: no, from: from });
-    if (window.RecipePanel) window.RecipePanel.open(no);
+    if (from === 'search' || from === 'chip') track('search_select', { result_type: 'recipe', recipe_number: no, from: from });
+    openRunner(no, from);
   }
 
   // ===== (1) 버튼 미리보기 =====
@@ -410,8 +438,193 @@
     c.addEventListener('click', function () { openSearch(c.textContent.trim(), c.getAttribute('data-chip')); });
   });
 
+
+  // ===== (3) 레시피 진행기 =====
+  // 레시피를 열면 단계 목록과 진행 막대를 보여 주고, 큰 버튼 하나로 "다음 단계"를 차례로 복사.
+  // 복사한 단계는 기기에 저장돼(side-panel.js) 다음에 와도 이어서 할 수 있음. 전체를 한 번에 복사할 수도 있음
+  var runner = makeSheet('runner-sheet', 'runner-title');
+  runner.wrap.classList.add('sheet-runner');
+  var runNo = 0;
+
+  function fmt(str, map) { return str.replace(/\{(\w+)\}/g, function (m, k) { return map[k] != null ? map[k] : m; }); }
+
+  function renderRunner() {
+    var RP = window.RecipePanel;
+    var r = RP && RP.detail(runNo);
+    if (!r) return;
+    var tx = t();
+    var body = runner.body;
+    body.textContent = '';
+    var doneN = r.steps.filter(function (x) { return RP.isDone(r.no, x.si); }).length;
+    var next = null;
+    for (var i = 0; i < r.steps.length; i++) if (!RP.isDone(r.no, r.steps[i].si)) { next = r.steps[i]; break; }
+
+    var meta = el('p', 'rn-meta');
+    meta.appendChild(el('span', 'rn-no', tx.recipe + ' ' + r.no));
+    if (r.cat) meta.appendChild(el('span', 'rn-cat', r.cat));
+    body.appendChild(meta);
+    var h = el('h2', 'rn-title', r.name);
+    h.id = 'runner-title';
+    body.appendChild(h);
+
+    var bar = el('div', 'rn-progress');
+    bar.setAttribute('role', 'progressbar');
+    bar.setAttribute('aria-valuemin', '0');
+    bar.setAttribute('aria-valuemax', String(r.steps.length));
+    bar.setAttribute('aria-valuenow', String(doneN));
+    var label = fmt(tx.progressLabel, { a: doneN, b: r.steps.length });
+    bar.setAttribute('aria-label', label);
+    var fill = el('span', 'rn-progress-fill');
+    fill.style.width = (r.steps.length ? doneN / r.steps.length * 100 : 0) + '%';
+    bar.appendChild(fill);
+    body.appendChild(bar);
+    body.appendChild(el('p', 'rn-progress-text', label));
+
+    if (r.first && !doneN) {
+      var ready = el('div', 'rn-ready');
+      ready.appendChild(el('strong', '', tx.ready));
+      ready.appendChild(el('span', '', fmt(tx.readyText, { x: r.first })));
+      body.appendChild(ready);
+    }
+
+    var ol = el('ol', 'rn-steps');
+    r.steps.forEach(function (x, i) {
+      var b = app.getButton(x.num);
+      var isDone = RP.isDone(r.no, x.si);
+      var li = el('li', 'rn-step' + (isDone ? ' is-done' : '') + (next === x ? ' is-next' : ''));
+      var btn = el('button', 'rn-step-btn');
+      btn.type = 'button';
+      btn.appendChild(el('span', 'rn-step-n', String(i + 1)));
+      var txt = el('span', 'rn-step-text');
+      txt.appendChild(el('span', 'rn-step-label', (b && b.name) || x.label));
+      txt.appendChild(el('span', 'rn-step-sub', pad(x.num) + (isDone ? ' · ' + tx.copyAgain : '')));
+      btn.appendChild(txt);
+      btn.insertAdjacentHTML('beforeend', '<svg class="rn-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+      btn.setAttribute('aria-label', fmt(tx.copyStep, { n: i + 1, label: (b && b.name) || x.label }));
+      btn.addEventListener('click', function () { copyStep(r, x); });
+      li.appendChild(btn);
+      ol.appendChild(li);
+    });
+    body.appendChild(ol);
+
+    var actions = el('div', 'rn-actions');
+    if (next) {
+      var idx = r.steps.indexOf(next);
+      var nb = app.getButton(next.num);
+      var go = el('button', 'pv-copy rn-next', fmt(tx.copyStep, { n: idx + 1, label: (nb && nb.name) || next.label }));
+      go.type = 'button';
+      go.disabled = !(nb && nb.prompt);
+      go.addEventListener('click', function () { copyStep(r, next); });
+      actions.appendChild(go);
+      actions.appendChild(el('p', 'rn-howto', tx.howto));
+    } else {
+      actions.appendChild(el('p', 'rn-done', tx.allDone));
+      var again = el('button', 'rn-link', tx.restart);
+      again.type = 'button';
+      again.addEventListener('click', function () { RP.reset(r.no); });
+      actions.appendChild(again);
+    }
+    body.appendChild(actions);
+
+    var all = el('div', 'rn-all');
+    var allBtn = el('button', 'rn-all-btn', tx.copyAll);
+    allBtn.type = 'button';
+    allBtn.addEventListener('click', function () { copyAll(r, allBtn); });
+    all.appendChild(allBtn);
+    all.appendChild(el('p', 'rn-all-hint', tx.copyAllHint));
+    body.appendChild(all);
+  }
+
+  function copyStep(r, x) {
+    app.copyButton(x.num, 'runner').then(function (ok) {
+      if (ok) window.RecipePanel.markDone(r.no, x.si, 'runner'); // recipe:progress 알림 → 다시 그림
+    });
+  }
+
+  function copyAll(r, btn) {
+    var tx = t();
+    var parts = [fmt(tx.allHead, { n: r.steps.length, name: r.name })];
+    for (var i = 0; i < r.steps.length; i++) {
+      var b = app.getButton(r.steps[i].num);
+      if (!b || !b.prompt) { app.toast(tx.loading); return; }
+      parts.push(fmt(tx.allStep, { n: i + 1, label: b.name }) + '\n' + b.prompt);
+    }
+    app.copyText(parts.join('\n\n')).then(function (ok) {
+      if (!ok) return;
+      app.toast(tx.copiedAll);
+      btn.textContent = tx.copiedAll;
+      track('recipe_copy_all', { recipe_number: r.no, steps_total: r.steps.length });
+    });
+  }
+
+  function openRunner(no, from) {
+    if (!window.RecipePanel || !window.RecipePanel.detail(no)) return;
+    if (window.RecipePanel.close) window.RecipePanel.close();
+    runNo = no;
+    renderRunner();
+    runner.open();
+    runner.box.scrollTop = 0;
+    runner.box.focus({ preventScroll: true });
+    track('recipe_start', { recipe_number: no, from: from || 'other' });
+  }
+
+  document.addEventListener('recipe:progress', function () {
+    if (runner.isOpen()) renderRunner();
+    renderHomeRecipes();
+  });
+
+  // ===== (4) 첫 화면 레시피 섹션: 이어서 하기 + 추천 레시피 =====
+  // 추천은 분야별로 많이 찾을 만한 결과물 6개 (조회 데이터가 쌓이면 바꿀 것)
+  var FEATURED = [86, 91, 90, 92, 48, 67]; // 원페이지 보고서, 회의록, 업무 요청 메일, 임원 보고 PPT, 카드뉴스, B2B 제안서
+  function renderHomeRecipes() {
+    var box = document.getElementById('home-recipes');
+    if (!box || !window.RecipePanel) return;
+    var tx = t();
+    box.textContent = '';
+    var cont = window.RecipePanel.inProgress().slice(0, 1);
+    var seen = {};
+    cont.forEach(function (c) {
+      seen[c.no] = true;
+      box.appendChild(card(c.no, c.name, fmt(tx.progressLabel, { a: c.done, b: c.total }), true));
+    });
+    FEATURED.forEach(function (no) {
+      if (seen[no]) return;
+      var r = window.RecipePanel.detail(no);
+      if (!r) return;
+      box.appendChild(card(no, r.name, (r.cat ? r.cat + ' · ' : '') + r.steps.length + ' ' + tx.steps, false));
+    });
+    function card(no, name, sub, isCont) {
+      var li = el('li');
+      var a = el('button', 'hr-card' + (isCont ? ' is-continue' : ''));
+      a.type = 'button';
+      a.appendChild(el('span', 'hr-no', tx.recipe + ' ' + no));
+      a.appendChild(el('span', 'hr-name', name));
+      a.appendChild(el('span', 'hr-sub', sub));
+      a.addEventListener('click', function () { openRunner(no, isCont ? 'home_continue' : 'home'); });
+      li.appendChild(a);
+      return li;
+    }
+  }
+
+  // 헤더 "레시피" 버튼: 레시피 전체 목록(사이드바)을 엶
+  var recipesBtn = document.getElementById('recipes-open');
+  if (recipesBtn) recipesBtn.addEventListener('click', function () {
+    var tab = document.getElementById('panel-tab');
+    if (tab) tab.click();
+    track('recipes_open', { from: 'header' });
+  });
+  var allRecipes = document.getElementById('home-recipes-all');
+  if (allRecipes) allRecipes.addEventListener('click', function () {
+    var tab = document.getElementById('panel-tab');
+    if (tab && !document.body.classList.contains('panel-open')) tab.click();
+    track('recipes_open', { from: 'home' });
+  });
+  renderHomeRecipes();
+
   // 언어를 바꾸거나 시트에서 프롬프트가 새로 오면 열린 창을 다시 그림
   function refresh() {
+    renderHomeRecipes();
+    if (runner.isOpen()) renderRunner();
     if (preview.isOpen()) renderPreview();
     if (search.isOpen()) {
       if (chipKey) { var c = document.querySelector('.make-chip[data-chip="' + chipKey + '"]'); if (c) input.value = c.textContent.trim(); }
@@ -421,6 +634,7 @@
   }
   new MutationObserver(function () { setTimeout(refresh, 0); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   document.addEventListener('buttons:loaded', refresh);
+  document.addEventListener('recipes:loaded', refresh);
 
-  window.Finder = { preview: openPreview, search: openSearch };
+  window.Finder = { preview: openPreview, search: openSearch, recipe: openRunner };
 })();

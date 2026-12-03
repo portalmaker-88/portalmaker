@@ -21,7 +21,7 @@
       langLabel: '언어 선택',
       logoLabel: '맨 위로',
       homeLabel: '홈으로',
-      cue: '버튼 보러 가기',
+      cue: '레시피와 버튼 보기',
       dotsLabel: '버튼 화면',
       tile: '버튼',
       copied: '프롬프트를 복사했어요',
@@ -42,7 +42,13 @@
       g2: '분석 · 다듬기',
       g2d: '분석 틀 · 검토 · 문장 다듬기',
       g3: '결과물 만들기',
-      g3d: '보고서 · 메일 · 발표 · 콘텐츠'
+      g3d: '보고서 · 메일 · 발표 · 콘텐츠',
+      recipesNav: '레시피',
+      recipesNavLabel: '레시피 전체 보기',
+      hrKind: '레시피',
+      hrTitle: '버튼 몇 개로 결과물 하나를 끝까지',
+      hrLead: '레시피는 결과물 하나를 만드는 버튼 순서예요. 하나를 고르면 단계마다 복사할 프롬프트를 차례로 안내해요.',
+      hrAll: '레시피 160개 모두 보기'
     },
     en: {
       skip: 'Skip to content',
@@ -53,7 +59,7 @@
       langLabel: 'Choose language',
       logoLabel: 'Back to top',
       homeLabel: 'Home',
-      cue: 'See the buttons',
+      cue: 'Recipes & buttons',
       dotsLabel: 'Button screens',
       tile: 'Button',
       copied: 'Prompt copied',
@@ -74,7 +80,13 @@
       g2: 'Analyze & refine',
       g2d: 'Frameworks · review · polish',
       g3: 'Make the deliverable',
-      g3d: 'Reports · email · slides · content'
+      g3d: 'Reports · email · slides · content',
+      recipesNav: 'Recipes',
+      recipesNavLabel: 'See all recipes',
+      hrKind: 'RECIPES',
+      hrTitle: 'A few buttons, one finished deliverable',
+      hrLead: 'A recipe is the button order for one deliverable. Pick one and it walks you through the prompt to copy at each step.',
+      hrAll: 'See all 160 recipes'
     }
   };
 
