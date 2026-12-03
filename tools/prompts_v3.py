@@ -51,6 +51,8 @@ FIX = {
 def fix_one(text, lang, f):
     base, add = (KO_BASE, KO_ADD) if lang == "ko" else (EN_BASE, EN_ADD)
     assert base in text, "boilerplate missing"
+    if add in text:  # 이미 적용된 내용이면 그대로 둠 (2026-12-03 시트1 반영 완료)
+        return text
     text = text.replace(base, base + add, 1)
     if not f:
         return text
