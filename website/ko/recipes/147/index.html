@@ -119,6 +119,12 @@
 열 설계표(열 이름, 데이터 종류, 예시 값)를 먼저 주고, 바로 복사해 쓸 수 있는 수식을 셀 위치와 함께 씁니다. 요약 표(피벗) 만드는 방법과 수식이 하는 일을 짧게 설명합니다.</pre></details>
         </li>
       </ol>
+      <section class="seo-block seo-example" id="example">
+        <h2>이렇게 나옵니다 (예시)</h2>
+        <p class="ex-note">가상의 회사로 만든 예시입니다. 실제 결과는 대화에 따라 달라요.</p>
+        <div class="ex-ask"><h3>AI 첫 질문에 이렇게 답했어요</h3><p>가상의 간편식 회사 &#x27;다온푸드&#x27; 영업팀입니다. 거래처 40곳의 월별 주문을 구글 시트로 관리하고 싶어요. 지금은 담당자마다 따로 엑셀을 씁니다. 기본 함수 정도는 압니다.</p></div>
+        <div class="ex-result"><h3>마지막 버튼까지 끝낸 결과물</h3><h4>열 설계 (&#x27;주문&#x27; 시트)</h4><ul><li>A 주문일: 날짜 (예: 2026-12-02)</li><li>B 거래처: 텍스트, 목록에서 선택 (예: 한빛마트 강남점)</li><li>C 담당자: 텍스트, 목록에서 선택</li><li>D 제품: 텍스트, 목록에서 선택</li><li>E 수량: 숫자</li><li>F 단가: 숫자 (&#x27;제품&#x27; 시트에서 자동)</li><li>G 금액: 숫자 (자동)</li><li>H 월: 텍스트 (자동, 예: 2026-12)</li></ul><h4>바로 쓰는 수식</h4><ul><li>F2: =IFERROR(VLOOKUP(D2, 제품!A:B, 2, FALSE), &quot;&quot;)  → 제품 이름으로 단가를 가져옵니다.</li><li>G2: =IF(E2=&quot;&quot;, &quot;&quot;, E2*F2)  → 수량 × 단가</li><li>H2: =IF(A2=&quot;&quot;, &quot;&quot;, TEXT(A2, &quot;yyyy-mm&quot;))  → 월별로 묶기 위한 값</li></ul><h4>핵심 지표 (&#x27;요약&#x27; 시트)</h4><ul><li>거래처별 월 매출: =SUMIFS(주문!G:G, 주문!B:B, A2, 주문!H:H, B$1)</li><li>지난달 대비 증감률: =IFERROR(C2/B2-1, &quot;&quot;)</li><li>3개월 연속 주문이 줄어든 거래처를 표시해 먼저 챙깁니다.</li></ul><h4>요약 표(피벗) 만들기</h4><ul><li>주문 시트 전체 선택 → 삽입 → 피벗 테이블 → 행: 거래처, 열: 월, 값: 금액(합계)</li></ul></div>
+      </section>
       <section class="seo-block">
         <h2>같은 분야의 다른 레시피</h2>
         <ul class="seo-list"><li><a href="/ko/recipes/146/"><span class="seo-num">레시피 146</span> 반복 수작업 업무를 없애는 Python/구글 앱스 스크립트 자동화</a></li><li><a href="/ko/recipes/148/"><span class="seo-num">레시피 148</span> 복잡한 기획·시스템 구조를 즉시 렌더링하는 Mermaid 다이어그램</a></li><li><a href="/ko/recipes/149/"><span class="seo-num">레시피 149</span> 가설 기반 A/B 테스트 데이터 검증 설계 및 분석 리포트</a></li><li><a href="/ko/recipes/150/"><span class="seo-num">레시피 150</span> 설문조사 응답 데이터 분석용 엑셀 피벗 구조 및 인사이트 보고</a></li><li><a href="/ko/recipes/151/"><span class="seo-num">레시피 151</span> 일정 관리(WBS) 표와 간트차트(Gantt Chart) 코드 동시 생성</a></li><li><a href="/ko/recipes/152/"><span class="seo-num">레시피 152</span> 예산·재무 시뮬레이션(최상/기본/최악) 엑셀 모델링 설계</a></li></ul>

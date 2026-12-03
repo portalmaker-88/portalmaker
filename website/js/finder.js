@@ -42,7 +42,11 @@
       share: '공유',
       progressLabel: '{a}/{b}단계 완료',
       allHead: '아래 {n}단계를 차례로 진행해서 "{name}"을(를) 완성해 주세요.\n- 한 번에 한 단계만 진행하고, 단계가 끝나면 결과를 보여 준 뒤 멈춰 주세요. 제가 "다음"이라고 하면 다음 단계로 넘어가요.\n- 앞 단계에서 이미 답한 내용은 다시 묻지 말고 이어서 써 주세요.\n- 1단계를 시작하기 전에 필요한 질문부터 해 주세요.',
-      allStep: '[{n}단계: {label}]'
+      allStep: '[{n}단계: {label}]',
+      exTitle: '이렇게 나옵니다 (예시)',
+      exNote: '가상의 회사로 만든 예시예요. 실제 결과는 대화에 따라 달라요.',
+      exAsk: 'AI 첫 질문에 이렇게 답했어요',
+      exResult: '마지막 버튼까지 끝낸 결과물'
     },
     en: {
       asks: 'The AI will ask you first',
@@ -76,7 +80,11 @@
       share: 'Share',
       progressLabel: '{a} of {b} steps done',
       allHead: 'Work through the {n} steps below, in order, to produce "{name}".\n- Do one step at a time. When a step is done, show the result and stop. Move to the next step when I say "next".\n- Do not ask again for anything I already answered in an earlier step; build on it.\n- Before step 1, ask me what you need first.',
-      allStep: '[Step {n}: {label}]'
+      allStep: '[Step {n}: {label}]',
+      exTitle: 'What you get (example)',
+      exNote: 'An example made with a fictional company. Your results will depend on your chat.',
+      exAsk: "Answer to the AI's first question",
+      exResult: 'Result after the last button'
     }
   };
 
@@ -448,6 +456,57 @@
 
   function fmt(str, map) { return str.replace(/\{(\w+)\}/g, function (m, k) { return map[k] != null ? map[k] : m; }); }
 
+  // 예시 결과물: data/examples.js 를 처음 열 때만 불러옴 (finder.js 와 같은 버전 꼬리표)
+  var exState = window.RECIPE_EXAMPLES ? 'ready' : 'idle';
+  var exOpen = {};
+  function loadExamples() {
+    if (exState !== 'idle') return;
+    exState = 'loading';
+    var me = document.querySelector('script[src*="finder.js"]');
+    var v = me && /\?v=([^&]+)/.exec(me.getAttribute('src'));
+    var sc = document.createElement('script');
+    sc.src = 'data/examples.js' + (v ? '?v=' + v[1] : '');
+    sc.onload = function () { exState = 'ready'; if (runner.isOpen()) renderRunner(); };
+    sc.onerror = function () { exState = 'failed'; };
+    document.head.appendChild(sc);
+  }
+  function exampleFor(no) {
+    var all = window.RECIPE_EXAMPLES;
+    var x = all && all[String(no)];
+    return x ? (x[lang()] || x.ko) : null;
+  }
+  function exampleBody(text) {
+    var box = el('div', 'rn-ex-result');
+    var ul = null;
+    text.split('\n').forEach(function (line) {
+      var l = line.trim();
+      if (!l) { ul = null; return; }
+      if (l.indexOf('■ ') === 0) { ul = null; box.appendChild(el('h4', '', l.slice(2))); }
+      else if (l.indexOf('- ') === 0) { if (!ul) { ul = el('ul'); box.appendChild(ul); } ul.appendChild(el('li', '', l.slice(2))); }
+      else { ul = null; box.appendChild(el('p', '', l)); }
+    });
+    return box;
+  }
+  function renderExample(r, body, tx) {
+    var ex = exampleFor(r.no);
+    if (!ex) return;
+    var d = el('details', 'rn-ex');
+    d.open = !!exOpen[r.no];
+    d.appendChild(el('summary', '', tx.exTitle));
+    d.appendChild(el('p', 'rn-ex-note', tx.exNote));
+    var ask = el('div', 'rn-ex-ask');
+    ask.appendChild(el('strong', '', tx.exAsk));
+    ask.appendChild(el('p', '', ex.ask));
+    d.appendChild(ask);
+    d.appendChild(el('strong', 'rn-ex-h', tx.exResult));
+    d.appendChild(exampleBody(ex.result));
+    d.addEventListener('toggle', function () {
+      if (d.open && !exOpen[r.no]) track('example_open', { recipe_number: r.no });
+      exOpen[r.no] = d.open;
+    });
+    body.appendChild(d);
+  }
+
   function renderRunner() {
     var RP = window.RecipePanel;
     var r = RP && RP.detail(runNo);
@@ -486,6 +545,9 @@
       ready.appendChild(el('span', '', fmt(tx.readyText, { x: r.first })));
       body.appendChild(ready);
     }
+
+    loadExamples();
+    renderExample(r, body, tx);
 
     var ol = el('ol', 'rn-steps');
     r.steps.forEach(function (x, i) {

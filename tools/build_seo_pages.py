@@ -16,6 +16,7 @@ website/ 안에 저장합니다. 검색엔진은 자바스크립트로 불러오
 데이터:
   tools/data/buttons.json  버튼 이름·프롬프트 (구글 시트 1i6BL3Rq… 스냅샷)
   website/data/recipes.js  레시피 (구글 시트 1YcyBCKg… 스냅샷, 사이드바와 같은 파일)
+  tools/data/examples.txt  레시피 예시 결과물 (가상 회사 기준) → website/data/examples.js 도 만듦
 
 시트 내용을 바꾸면 두 스냅샷을 새로 받은 뒤 이 스크립트를 다시 돌리고 커밋하세요.
   python3 tools/build_seo_pages.py
@@ -37,6 +38,65 @@ _rjs = (WEB / "data/recipes.js").read_text(encoding="utf-8")
 RECIPE_ROWS = json.loads(_rjs[_rjs.index("= [") + 2:_rjs.rindex("]") + 1])
 
 e = html.escape
+
+
+def parse_examples():
+    """tools/data/examples.txt → {레시피 번호: {"ko": {"ask", "result"}, "en": {...}}}"""
+    out, cur, key, buf = {}, None, None, []
+
+    def flush():
+        if cur is not None and key:
+            lang = key.split(".")[1]
+            out[cur].setdefault(lang, {})[key.split(".")[0]] = "\n".join(buf).strip()
+
+    for line in (ROOT / "tools/data/examples.txt").read_text(encoding="utf-8").split("\n"):
+        if line.startswith("#") and cur is None:
+            continue
+        if line.startswith("=== "):
+            flush(); cur, key, buf = int(line[4:]), None, []
+            out[cur] = {}
+        elif line.startswith("--- "):
+            flush(); key, buf = line[4:].strip(), []
+        else:
+            buf.append(line)
+    flush()
+    for n, x in out.items():
+        for lang in ("ko", "en"):
+            assert x.get(lang, {}).get("ask") and x[lang].get("result"), f"example {n} {lang} incomplete"
+    return out
+
+
+EXAMPLES = parse_examples()
+
+
+def example_html(text):
+    """예시 결과물 글 → HTML. '■ ' 소제목, '- ' 항목, 나머지는 문단"""
+    parts, items = [], []
+
+    def close():
+        if items:
+            parts.append("<ul>" + "".join(f"<li>{e(i)}</li>" for i in items) + "</ul>")
+            items.clear()
+
+    for line in text.split("\n"):
+        l = line.strip()
+        if not l:
+            close(); continue
+        if l.startswith("■ "):
+            close(); parts.append(f"<h4>{e(l[2:])}</h4>")
+        elif l.startswith("- "):
+            items.append(l[2:])
+        else:
+            close(); parts.append(f"<p>{e(l)}</p>")
+    close()
+    return "".join(parts)
+
+
+def write_examples_js():
+    data = {str(n): x for n, x in sorted(EXAMPLES.items())}
+    js = ("// 레시피 예시 결과물 (가상 회사 기준). tools/data/examples.txt 에서 tools/build_seo_pages.py 가 만듦.\n"
+          "window.RECIPE_EXAMPLES = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    (WEB / "data/examples.js").write_text(js, encoding="utf-8")
 
 
 def strip_no(name):
@@ -359,6 +419,7 @@ def recipe_page(r, lang):
         h_steps = "순서"
         more = "같은 분야의 다른 레시피"
         how_name = f"AI로 {d['name']} 만들기"
+        ex_h, ex_note, ex_ask, ex_res = "이렇게 나옵니다 (예시)", "가상의 회사로 만든 예시입니다. 실제 결과는 대화에 따라 달라요.", "AI 첫 질문에 이렇게 답했어요", "마지막 버튼까지 끝낸 결과물"
     else:
         title = f"{d['name']}: Step-by-Step AI Prompt Recipe · BUTTON"
         desc = f"Make a {d['name']} with AI in {k} prompts: {labels}. Copy each one into ChatGPT, Claude or Gemini."
@@ -369,6 +430,7 @@ def recipe_page(r, lang):
         h_steps = "Steps"
         more = "More recipes in this category"
         how_name = f"How to make a {d['name']} with AI"
+        ex_h, ex_note, ex_ask, ex_res = "What you get (example)", "An example made with a fictional company. Your results will depend on your chat.", "Answer to the AI's first question", "Result after the last button"
     if len(desc) > 300:
         desc = desc[:297] + "…"
     path = f"recipes/{n}/"
@@ -393,6 +455,16 @@ def recipe_page(r, lang):
         f'<li><a href="{url(lang, f"recipes/{x["n"]}/")}"><span class="seo-num">{t["recipe"]} {x["n"]}</span> {e(x[lang]["name"])}</a></li>'
         for x in sorted(same[:6], key=lambda x: x["n"])
     )
+    ex = EXAMPLES.get(n, {}).get(lang)
+    example_block = ""
+    if ex:
+        example_block = f"""
+      <section class="seo-block seo-example" id="example">
+        <h2>{ex_h}</h2>
+        <p class="ex-note">{ex_note}</p>
+        <div class="ex-ask"><h3>{ex_ask}</h3><p>{e(ex['ask'])}</p></div>
+        <div class="ex-result"><h3>{ex_res}</h3>{example_html(ex['result'])}</div>
+      </section>"""
     body = f"""    <article class="container howto-inner seo-page">
       {crumbs_html(crumbs)}
       <p class="eyebrow">{e(eyebrow)}</p>
@@ -404,7 +476,7 @@ def recipe_page(r, lang):
       </section>
       <h2 class="seo-steps-h">{h_steps}</h2>
       <ol class="howto-steps">{''.join(steps_html)}
-      </ol>
+      </ol>{example_block}
       <section class="seo-block">
         <h2>{more}</h2>
         <ul class="seo-list">{more_html}</ul>
@@ -578,4 +650,5 @@ if __name__ == "__main__":
         recipes_index(lang)
     count = sitemap()
     update_home_tiles()
+    write_examples_js()
     print(f"버튼 {len(buttons)}개, 레시피 {len(recipes)}개 × 2개 언어, 사이트맵 주소 {count}개")
