@@ -38,6 +38,8 @@
   var category = -1; // 고른 카테고리 순번 (-1 = 전체). 언어가 바뀌어도 같은 카테고리가 유지되게 순번으로 기억
   var target = linkedRecipe(); // 공유 링크로 들어온 레시피 번호 (강조 표시). 없으면 0
   var userScrolled = false; // 시트를 새로 받아와도, 방문자가 이미 스크롤했으면 위치를 건드리지 않음
+  // 레시피 160개 목록은 사이드바를 처음 열 때 만듦: 첫 화면을 그릴 때 할 일이 줄어 더 빨리 뜸
+  var built = false;
 
   function lang() { return document.documentElement.lang === 'ko' ? 'ko' : 'en'; }
   function el(tag, cls, text) {
@@ -132,6 +134,8 @@
     tabLabel.textContent = t.tab;
     titleEl.textContent = t.title;
     introEl.textContent = t.intro;
+    if (!built && !isOpen() && !target) return;
+    built = true;
     renderFilters(cats);
 
     listEl.textContent = '';
@@ -212,7 +216,29 @@
 
   ['wheel', 'touchmove'].forEach(function (ev) { scroller.addEventListener(ev, function () { userScrolled = true; }, { passive: true }); });
 
-  tab.addEventListener('click', function () { setOpen(!isOpen()); tab.classList.remove('peek'); });
+  tab.addEventListener('click', function () {
+    var opening = !isOpen();
+    if (opening && !built) { built = true; render(); }
+    setOpen(opening);
+    tab.classList.remove('peek');
+  });
+
+  // 휴대폰: 첫 화면(히어로)을 지나 내려가면 탭을 왼쪽으로 숨김. 좁은 화면에서는 탭이 카드·버튼 글씨를 가려서.
+  // 위쪽 헤더의 "레시피" 버튼으로 언제든 열 수 있고, 맨 위로 올라오면 탭이 다시 나옴
+  (function () {
+    var hero = document.querySelector('.hero');
+    if (!hero) return;
+    var narrow = matchMedia('(max-width: 700px)');
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var past = hero.getBoundingClientRect().bottom < innerHeight * 0.5;
+      document.body.classList.toggle('tab-tucked', narrow.matches && past);
+    }
+    addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update);
+    update();
+  })();
 
   // 처음 방문한 사람에게만 탭을 살짝 흔들어 보여줌
   try {

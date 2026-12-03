@@ -62,7 +62,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
 (() => {
   const pages = [...document.querySelectorAll('.button-page')];
   if (!pages.length) return;
-  const RATIO = 3, MIN_H = 36, MAX_H = 96, WIDTH_SCALE = 2 / 3, PHONE_WIDTH_SCALE = 0.8, MAX_PAGE_W = 1440;
+  const RATIO = 3, MIN_H = 36, MAX_H = 96, WIDTH_SCALE = 2 / 3, PHONE_WIDTH_SCALE = 0.88, MAX_PAGE_W = 1440;
   function fit() {
     const page = pages[0], grid = page.querySelector('.button-grid');
     const n = grid.children.length;
