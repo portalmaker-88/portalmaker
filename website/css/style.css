@@ -687,6 +687,8 @@ html.sheet-open { overflow: hidden; scroll-snap-type: none; }
   padding: clamp(16px, 4vh, 48px) 0;
 }
 .recipes-home-inner { width: min(100%, 980px); }
+/* 넓은 화면: 버튼 화면과 같은 폭(js/main.js가 계산)으로 맞춰 양옆을 구글 좌우 배너 광고 자리로 비워 둠 */
+.hero-copy, .recipes-home-inner { max-width: var(--rail-content-w, none); }
 .recipes-home .page-label { justify-content: flex-start; }
 .recipes-home-title { font-size: clamp(1.3rem, 4.2vw, 2rem); margin: 0 0 .5rem; text-wrap: balance; }
 .recipes-home-lead { color: var(--cream-2); max-width: 46ch; margin: 0 0 1.1rem; font-size: clamp(.9rem, 2.2vw, 1rem); }

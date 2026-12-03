@@ -98,6 +98,11 @@ document.getElementById('year').textContent = new Date().getFullYear();
       p.style.maxWidth = Math.ceil(tileW * best.cols + gap * (best.cols - 1) + padX) + 'px';
       p.classList.add('is-fitted');
     });
+    // 첫 화면 글씨와 레시피 화면도 버튼 화면과 같은 폭으로 맞춤 (넓은 화면에서만).
+    // 레시피 화면(2026-12 추가)이 버튼 화면보다 넓어 좌우 배너 자리를 침범하면 광고가 다시 나타났다 사라짐
+    const root = document.documentElement;
+    if (root.clientWidth >= 1000) root.style.setProperty('--rail-content-w', pages[0].style.maxWidth);
+    else root.style.removeProperty('--rail-content-w');
   }
   fit();
   addEventListener('resize', fit);
