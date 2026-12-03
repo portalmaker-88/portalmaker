@@ -164,7 +164,8 @@ p { margin: 0 0 1rem; }
 
 /* ===== 풀페이지 스크롤: 히어로 1장 + 버튼 30개씩 3장 ===== */
 /* 버튼 화면이 있는 페이지(메인)에만 적용. 설명서 페이지는 보통 스크롤 */
-html:has(.button-page) { scroll-snap-type: y mandatory; }
+/* 2026-12-03 시험: 좌우 광고가 사라지는 문제 확인을 위해 풀페이지 스크롤 끔. 되살리려면 아래 줄 주석 해제 + js/main.js의 FULLPAGE = true */
+/* html:has(.button-page) { scroll-snap-type: y mandatory; } */
 .hero, .button-page { scroll-snap-align: start; scroll-snap-stop: always; }
 /* 구글 자동 광고: 화면과 화면 사이에 끼어든 광고도 멈추는 자리로 만듦.
    이게 없으면 광고가 잠깐 보였다가 스크롤이 다음 화면으로 끌려가 바로 사라져 보임 */

@@ -26,6 +26,8 @@ document.getElementById('year').textContent = new Date().getFullYear();
   // 구글 자동 광고(.google-auto-placed)는 나중에 끼어들므로 휠을 굴릴 때마다 다시 찾음:
   // 광고도 한 화면처럼 멈춰서 보이게 (예전엔 광고를 건너뛰어 잠깐 보였다 사라짐)
   const SEL = '.hero, .recipes-home, .button-page, .google-auto-placed';
+  const FULLPAGE = false; // 2026-12-03 시험: 광고 문제 확인을 위해 끔 (css/style.css 스크롤 스냅과 함께)
+  if (!FULLPAGE) return;
   if (!document.querySelector('.button-page') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const headerH = () => document.querySelector('.site-header').offsetHeight;
   let lockedUntil = 0;
