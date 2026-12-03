@@ -58,3 +58,13 @@
 .seo-footer-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.2rem; margin-bottom: .5rem; font-size: .85rem; }
 .seo-footer-nav a { color: var(--cream-2); text-decoration: none; }
 .seo-footer-nav a:hover { text-decoration: underline; }
+
+/* 레시피 페이지 예시 결과물 */
+.seo-example { padding: 1rem 1.25rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: rgba(20, 20, 19, .82); }
+.seo-example .ex-note { font-size: .85rem; color: var(--muted); margin-top: -.25rem; }
+.seo-example h3 { font-size: .9rem; color: var(--muted); font-weight: 600; margin: 1rem 0 .35rem; }
+.seo-example .ex-ask p { margin: 0; padding: .65rem .8rem; border-left: 3px solid var(--line); background: var(--ink-0); border-radius: 6px; }
+.seo-example .ex-result h4 { font-size: .98rem; color: var(--cream); margin: 1rem 0 .25rem; }
+.seo-example .ex-result p { margin: .2rem 0; }
+.seo-example .ex-result ul { margin: .15rem 0; padding-left: 1.2rem; color: var(--cream-2); }
+.seo-example .ex-result li { margin: .15rem 0; }

@@ -760,3 +760,21 @@ html.sheet-open { overflow: hidden; scroll-snap-type: none; }
 .rn-all-btn { min-height: 42px; padding: .5rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--ink-0); color: var(--cream); font: inherit; font-weight: 600; font-size: .92rem; cursor: pointer; }
 .rn-all-btn:hover { border-color: var(--muted); }
 .rn-all-hint { font-size: .8rem; color: var(--muted); margin: .4rem 0 0; }
+
+/* ===== 레시피 예시 결과물 (진행기 안, 접어서 보여 줌) ===== */
+.rn-ex { margin: 0 0 .9rem; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--ink-0); }
+.rn-ex summary { cursor: pointer; padding: .7rem .85rem; font-weight: 600; font-size: .92rem; color: var(--cream); list-style: none; display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 44px; }
+.rn-ex summary::-webkit-details-marker { display: none; }
+.rn-ex summary::after { content: '+'; color: var(--muted); font-size: 1.1rem; line-height: 1; }
+.rn-ex[open] summary::after { content: '−'; }
+.rn-ex > :not(summary) { margin-left: .85rem; margin-right: .85rem; }
+.rn-ex-note { font-size: .78rem; color: var(--muted); margin-top: 0; margin-bottom: .6rem; }
+.rn-ex-ask { padding: .6rem .7rem; border-left: 3px solid var(--line); background: var(--ink-1); border-radius: 6px; margin-bottom: .75rem; }
+.rn-ex-ask strong, .rn-ex-h { display: block; font-size: .78rem; color: var(--muted); font-weight: 600; margin-bottom: .25rem; }
+.rn-ex-ask p { margin: 0; font-size: .86rem; color: var(--cream-2); line-height: 1.55; }
+.rn-ex-result { font-size: .86rem; color: var(--cream-2); line-height: 1.6; padding-bottom: .85rem; }
+.rn-ex-result h4 { font-size: .86rem; color: var(--cream); margin: .75rem 0 .2rem; }
+.rn-ex-result h4:first-child { margin-top: .2rem; }
+.rn-ex-result p { margin: .15rem 0; }
+.rn-ex-result ul { margin: .1rem 0; padding-left: 1.1rem; }
+.rn-ex-result li { margin: .1rem 0; }
