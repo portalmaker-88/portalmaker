@@ -14,7 +14,7 @@ git -C "$REPO" pull --ff-only
 
 echo "==> 사이트 파일 반영: $SITE_DIR"
 if command -v rsync >/dev/null; then
-  rsync -a --delete --exclude '.gitkeep' "$REPO/website/" "$SITE_DIR/"
+  rsync -a --delete --exclude '.gitkeep' --exclude 'stats/' "$REPO/website/" "$SITE_DIR/"
 else
   rm -rf "${SITE_DIR:?}"/*
   cp -r "$REPO/website/." "$SITE_DIR/"
