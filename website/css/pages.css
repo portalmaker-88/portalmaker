@@ -35,7 +35,7 @@
 .seo-list a { display: block; padding: .7rem 0; text-decoration: none; color: var(--color-text-primary); }
 .seo-list a:hover { color: var(--color-on-accent); }
 .seo-list a:hover strong, .seo-list a:hover { text-decoration: underline; text-decoration-color: var(--color-accent); }
-.seo-num { font-family: var(--font-family-code); color: var(--color-accent); font-size: .85rem; margin-right: .35rem; }
+.seo-num { font-family: var(--font-family-code); color: var(--color-text-brand); font-size: .85rem; margin-right: .35rem; }
 .seo-cards small { display: block; color: var(--color-text-supporting); font-size: .85rem; margin-top: .15rem; }
 
 .seo-step h3 { font-size: 1.05rem; margin: 0 0 .4rem; }
@@ -51,7 +51,7 @@
 
 .seo-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 2.5rem; }
 .seo-pager a { display: block; padding: .9rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-container); text-decoration: none; background: color-mix(in srgb, var(--color-background-card) 82%, transparent); }
-.seo-pager a:hover { border-color: var(--color-accent); }
+.seo-pager a:hover { border-color: var(--color-border-emphasized); }
 .seo-pager small { display: block; color: var(--color-text-supporting); font-size: .75rem; }
 .seo-pager-next { grid-column: 2; text-align: right; }
 
@@ -63,7 +63,7 @@
 .seo-example { padding: 1rem 1.25rem 1.25rem; border: 1px solid var(--color-border); border-radius: var(--radius-container); background: color-mix(in srgb, var(--color-background-card) 82%, transparent); }
 .seo-example .ex-note { font-size: .85rem; color: var(--color-text-supporting); margin-top: -.25rem; }
 .seo-example h3 { font-size: .9rem; color: var(--color-text-supporting); font-weight: 600; margin: 1rem 0 .35rem; }
-.seo-example .ex-ask p { margin: 0; padding: .65rem .8rem; border-left: 3px solid var(--color-border); background: var(--color-background-body); border-radius: var(--radius-inner); }
+.seo-example .ex-ask p { margin: 0; padding: .65rem .8rem; border: 1px solid var(--color-border-subtle); background: var(--color-background-body); border-radius: var(--radius-inner); }
 .seo-example .ex-result h4 { font-size: .98rem; color: var(--color-text-primary); margin: 1rem 0 .25rem; }
 .seo-example .ex-result p { margin: .2rem 0; }
 .seo-example .ex-result ul { margin: .15rem 0; padding-left: 1.2rem; color: var(--color-text-secondary); }
