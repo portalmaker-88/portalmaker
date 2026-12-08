@@ -60,20 +60,27 @@
       seen[id] = true;
       var src = document.getElementById(id);
       var row = btn.closest('.seo-copy-row') || btn.parentNode;
-      row.insertAdjacentElement('afterend', window.AIOpen.row({
-        getText: function () { return src ? src.textContent : ''; },
+      var aiRow = window.AIOpen.row({
+        getText: function () { return src ? withPersona(src.textContent) : ''; },
         item: item(btn),
         source: btn.getAttribute('data-source') || 'page',
         compact: !!recipeNo
-      }));
+      });
+      row.insertAdjacentElement('afterend', aiRow);
+      // 버튼 페이지: 인물 카드 줄 (고르면 복사·AI 열기에 그 사람의 시선이 붙음, js/personas.js)
+      if (!recipeNo && window.Personas) {
+        aiRow.insertAdjacentElement('afterend', window.Personas.row({ source: 'prompt_page', n: parseInt(btn.getAttribute('data-n'), 10) }));
+      }
     });
   }
+  // 인물을 고른 상태면 버튼 프롬프트 앞에 시선 단락을 붙임 (레시피 페이지는 그대로)
+  function withPersona(text) { return !recipeNo && window.Personas ? window.Personas.apply(text) : text; }
 
   document.querySelectorAll('.copy-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var src = document.getElementById(btn.getAttribute('data-copy'));
       if (!src) return;
-      copy(src.textContent).then(function (ok) {
+      copy(withPersona(src.textContent)).then(function (ok) {
         show(ok ? body.getAttribute('data-copied') : body.getAttribute('data-copy-fail'));
         if (!ok) return;
         btn.classList.add('done');
@@ -83,7 +90,8 @@
         if (window.gtag) gtag('event', 'button_copy', {
           button_number: parseInt(btn.getAttribute('data-n'), 10),
           source: btn.getAttribute('data-source') || 'page',
-          language: lang
+          language: lang,
+          persona: (!recipeNo && window.Personas && window.Personas.current()) || 'none'
         });
       });
     });
