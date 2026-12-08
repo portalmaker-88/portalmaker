@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="BUTTON">
   <meta property="og:site_name" content="BUTTON">
   <meta property="og:title" content="How to Use · BUTTON">
-  <meta name="description" content="How to use BUTTON: tap a button to see and copy its prompt, search by what you want to make, and follow button recipes to build what you need.">
+  <meta name="description" content="How to use BUTTON: preview and copy a prompt or open it in ChatGPT, Claude, Gemini or Perplexity, draw today's buttons, pick a persona, and follow recipes step by step to finish a deliverable.">
   <meta property="og:description" content="Tap a button to see and copy its prompt, and follow button recipes to build what you need.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://button.backtohome.kr/how-to-use.html">
@@ -31,6 +31,7 @@
   <link rel="icon" href="assets/favicon.svg?v=dev" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=dev">
   <link rel="stylesheet" href="css/style.css?v=dev">
+  <style>.howto-demo.ai-open { margin-top: .25rem; } .howto-list + .howto-note { margin-top: .9rem; } .howto-demo .ai-open-btn { pointer-events: none; }</style>
   <!-- Google Analytics (방문자 통계) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-PKL37FCS8F"></script>
   <script>
@@ -63,36 +64,58 @@
     <article class="container howto-inner" data-lang-block="ko" lang="ko">
       <p class="eyebrow">How to Use</p>
       <h1>BUTTON 사용 방법</h1>
-      <p class="howto-lead">버튼을 누르면 AI에게 보낼 프롬프트를 미리 보고 복사할 수 있어요. 미리 아무것도 적지 않고 AI 채팅창에 붙여넣기만 하면, AI가 필요한 것을 먼저 물어봐요. 여러 버튼을 순서대로 쓰면 보고서, 발표자료 같은 결과물을 만들 수 있어요.</p>
+      <p class="howto-lead">버튼을 누르면 AI에게 보낼 프롬프트를 미리 보고 복사하거나, ChatGPT·Claude 같은 AI에서 바로 열 수 있어요. 미리 아무것도 적지 않아도 AI가 필요한 것을 먼저 물어봐요. 여러 버튼을 순서대로 쓰는 레시피로 보고서, 발표자료 같은 결과물을 끝까지 만들 수 있어요.</p>
 
       <ol class="howto-steps">
         <li class="howto-step">
           <h2>언어 고르기</h2>
-          <p>오른쪽 위의 <strong>태극기</strong>를 누르면 한국어, <strong>성조기</strong>를 누르면 영어로 바뀌어요. 버튼 이름, 복사되는 프롬프트, 버튼 레시피가 모두 고른 언어로 바뀌고, 다음에 방문해도 그대로 기억해요.</p>
+          <p>오른쪽 위의 <strong>태극기</strong>를 누르면 한국어, <strong>성조기</strong>를 누르면 영어로 바뀌어요. 버튼 이름, 복사되는 프롬프트, 레시피가 모두 고른 언어로 바뀌고, 다음에 방문해도 그대로 기억해요.</p>
         </li>
         <li class="howto-step">
-          <h2>버튼 찾기</h2>
-          <p>첫 화면에서 아래로 내리거나 맨 아래 <strong>버튼 보러 가기</strong>를 누르면 버튼이 나와요. 버튼은 모두 90개이고, 한 화면에 30개씩 세 화면으로 나뉘어 있어요. 화면 위에 몇 번부터 몇 번인지 나오고, 오른쪽의 <strong>01 · 31 · 61</strong>을 누르면 그 화면으로 바로 가요. PC에서는 마우스 휠을 한 번 굴릴 때마다 한 화면씩 넘어가요.</p>
+          <h2>무엇을 할지 찾기</h2>
+          <p>첫 화면의 <strong>무엇을 만들까요?</strong>에서 보고서, 이메일 같은 결과물을 고르거나, 위쪽 <strong>검색</strong>에 하고 싶은 일을 적어 보세요. 맞는 레시피와 버튼을 함께 찾아 줘요.</p>
+          <p>직접 고르고 싶다면 아래로 내려 버튼 90개를 보세요. 1~30번 생각 열기, 31~60번 분석·다듬기, 61~90번 결과물 만들기로 한 화면에 30개씩 나뉘어 있어요. 오른쪽의 <strong>01 · 31 · 61</strong>을 누르면 그 화면으로 바로 가요.</p>
+        </li>
+        <li class="howto-step">
+          <h2>오늘의 버튼 뽑기</h2>
+          <p>무엇부터 할지 떠오르지 않는 날엔 첫 화면 아래의 <strong>오늘의 버튼 뽑기</strong>를 눌러 보세요. 하루 한 번, 서로 이어지는 버튼 3개와 인물 카드 1장이 뽑혀요. 카드를 누르면 버튼 설명을 볼 수 있고, <strong>조합 한 번에 복사</strong>를 누르면 세 버튼을 차례로 진행하는 프롬프트가 복사돼요.</p>
+          <p class="howto-note">뽑기는 하루에 한 번이고, 자정이 지나면 새로 뽑을 수 있어요. 매일 뽑으면 연속 기록이 쌓여요.</p>
         </li>
         <li class="howto-step">
           <h2>버튼을 눌러 미리 보고 복사하기</h2>
-          <p>버튼을 누르면 아래에서 창이 올라와요. 이 버튼이 하는 일, AI가 먼저 물어볼 질문, 받게 될 결과물을 보고 <strong>프롬프트 복사</strong>를 누르면 클립보드에 복사돼요. 이 버튼이 들어간 레시피도 바로 열 수 있어요. 한 번 복사한 버튼은 작은 빨간 점이 남아서 어디까지 썼는지 알 수 있어요.</p>
-          <p>무엇을 눌러야 할지 모르겠다면 첫 화면의 <strong>무엇을 만들까요?</strong>에서 보고서, 이메일 같은 결과물을 고르거나, 오른쪽 위 <strong>검색</strong>에 하고 싶은 일을 적어 보세요. 맞는 레시피와 버튼을 함께 찾아 줘요.</p>
+          <p>버튼을 누르면 아래에서 창이 올라와요. 이 버튼이 하는 일, AI가 먼저 물어볼 질문, 받게 될 결과물을 보고 <strong>프롬프트 복사</strong>를 누르면 클립보드에 복사돼요. 한 번 복사한 버튼은 작은 빨간 점이 남아서 어디까지 썼는지 알 수 있어요.</p>
           <div class="howto-demo" aria-hidden="true">
             <span class="tile copied used"><span class="tile-num">03</span><span class="tile-label">아이디어 도출</span></span>
-            <span class="howto-toast">프롬프트를 복사했어요</span>
+            <span class="howto-toast">복사했어요. AI 채팅에 붙여넣으세요</span>
           </div>
+          <ul class="howto-list">
+            <li><strong>누구의 눈으로 볼까요?</strong>에서 깐깐한 팀장, 바쁜 대표, 투자자, 초등학생 조카 같은 인물 카드 8장 중 하나를 고르면, 그 사람의 시선으로 결과를 써 달라는 내용이 프롬프트에 붙어요. 다시 <strong>기본</strong>을 누르면 원래 프롬프트로 돌아와요.</li>
+            <li><strong>이 다음에 많이 누르는 버튼</strong>에는 레시피에서 이 버튼 바로 뒤에 자주 오는 버튼이 나와요. 다음에 무엇을 할지 모를 때 눌러 보세요.</li>
+            <li>이 버튼이 들어간 레시피도 창 안에서 바로 열 수 있어요.</li>
+          </ul>
           <p class="howto-note">"아직 입력된 프롬프트가 없어요"라고 나오면 그 버튼은 아직 준비 중이에요.</p>
         </li>
         <li class="howto-step">
-          <h2>붙여넣고 AI 질문에 답하기</h2>
-          <p>사용하는 AI 채팅창에 미리 아무것도 적지 말고 그대로 붙여넣어 보내세요(휴대폰은 길게 눌러 붙여넣기, PC는 Ctrl+V 또는 ⌘+V). 새 대화에서 시작해도 괜찮아요.</p>
-          <p>그러면 AI가 먼저 질문을 2~3개 해요. 1번은 주제나 자료처럼 꼭 필요한 내용이고, 2·3번에는 보기와 추천값이 붙어 있어요. <strong>1번만 답해도</strong> 나머지는 추천값으로 진행돼요. 자료가 있으면 이때 붙여넣으면 돼요.</p>
+          <h2>AI에서 바로 열거나 붙여넣기</h2>
+          <p>미리 보기 창과 레시피의 <strong>AI에서 바로 열기</strong>에서 쓰는 AI를 누르면 새 탭으로 열려요. 이때 프롬프트도 같이 복사돼요.</p>
+          <div class="howto-demo ai-open" aria-hidden="true">
+            <span class="ai-open-label">AI에서 바로 열기</span>
+            <span class="ai-open-list"><span class="ai-open-btn">ChatGPT</span><span class="ai-open-btn">Claude</span><span class="ai-open-btn">Gemini</span><span class="ai-open-btn">Perplexity</span></span>
+          </div>
+          <ul class="howto-list">
+            <li>ChatGPT, Claude, Perplexity는 입력창에 프롬프트가 채워진 채로 열려요. 그대로 보내면 돼요.</li>
+            <li>입력창이 비어 있거나 Gemini처럼 채워 주지 않는 AI라면, 이미 복사돼 있으니 붙여넣기만 하세요.</li>
+            <li>다른 AI를 쓴다면 복사한 프롬프트를 채팅창에 붙여넣으세요(휴대폰은 길게 눌러 붙여넣기, PC는 Ctrl+V 또는 ⌘+V). 앞에 아무것도 적지 않아도 되고, 새 대화에서 시작해도 괜찮아요.</li>
+          </ul>
+        </li>
+        <li class="howto-step">
+          <h2>AI 질문에 답하기</h2>
+          <p>프롬프트를 보내면 AI가 먼저 질문을 2~3개 해요. 1번은 주제나 자료처럼 꼭 필요한 내용이고, 2·3번에는 보기와 추천값이 붙어 있어요. <strong>1번만 답해도</strong> 나머지는 추천값으로 진행돼요. 자료가 있으면 이때 붙여넣으면 돼요.</p>
           <p class="howto-note">AI는 내가 알려주지 않은 숫자나 사실을 지어내지 않고 [확인 필요]로 표시해요. 결과를 사용하기 전에 그 부분을 채워 주세요.</p>
         </li>
         <li class="howto-step">
-          <h2>버튼 레시피 따라 하기</h2>
-          <p>화면 <strong>왼쪽 끝의 레시피 탭</strong>을 누르면 버튼 레시피가 열려요. 레시피는 결과물 하나를 만들기 위해 어떤 버튼을 어떤 순서로 누르면 되는지 알려줘요. 위쪽 카테고리를 눌러 원하는 분야만 볼 수 있어요.</p>
+          <h2>레시피로 결과물 끝까지 만들기</h2>
+          <p>레시피는 결과물 하나를 만들기 위해 어떤 버튼을 어떤 순서로 누르면 되는지 알려줘요. 위쪽 <strong>레시피</strong> 버튼, 첫 화면의 레시피 모음, 화면 왼쪽 끝의 레시피 탭 어디서든 열 수 있어요. 연말·연초 같은 시즌에는 그때 꼭 하는 일을 위한 시즌 레시피가 따로 보여요.</p>
           <ol class="recipe-steps howto-recipe" aria-hidden="true">
             <li class="recipe-step is-input"><span class="step-badge">답변</span><span class="step-label">AI 첫 질문에 답할 것: 관심 산업/주제</span></li>
             <li class="recipe-step done"><span class="step-badge">3</span><span class="step-label">아이디어 도출</span></li>
@@ -100,11 +123,22 @@
             <li class="recipe-step"><span class="step-badge">61</span><span class="step-label">원페이지보고</span></li>
           </ol>
           <ul class="howto-list">
-            <li><strong>숫자</strong>를 누르면 그 버튼의 프롬프트가 바로 복사돼요. 위에서부터 차례로 눌러 복사하고, 같은 AI 대화에 이어서 붙여넣으세요. 복사한 단계는 빨갛게 바뀌어요.</li>
-            <li><strong>답변</strong> 단계는 미리 적을 내용이 아니에요. 첫 번째 버튼을 붙여넣은 뒤 AI가 질문하면 답할 내용이에요.</li>
-            <li>다음 버튼부터는 AI가 앞에서 이미 답한 질문은 다시 묻지 않고 이어서 진행해요.</li>
-            <li>레시피를 열어 둔 채로 오른쪽 버튼을 누를 수 있어요. 다 쓰면 탭을 다시 누르거나 PC에서 Esc 키로 닫아요.</li>
+            <li>레시피를 고르면 진행 창이 열려요. <strong>1단계 복사</strong>부터 차례로 눌러 같은 AI 대화에 이어서 붙여넣고, AI가 질문하면 답한 뒤 다음 단계로 넘어가세요. 어디까지 했는지 기억해 두니 나중에 <strong>이어서 하기</strong>로 돌아올 수 있어요.</li>
+            <li><strong>답변</strong> 단계는 미리 적을 내용이 아니에요. 첫 번째 버튼을 붙여넣은 뒤 AI가 질문하면 답할 내용이에요. 다음 버튼부터는 이미 답한 질문을 다시 묻지 않아요.</li>
+            <li><strong>전체를 한 번에 복사</strong>를 누르면 모든 단계가 긴 프롬프트 하나로 복사돼요. AI가 한 단계씩 진행하고, "다음"이라고 하면 넘어가요.</li>
+            <li>단계마다 다른 인물의 시선을 고를 수 있어요. 예를 들어 초안은 신입 눈높이로, 검토는 깐깐한 팀장, 마무리는 바쁜 대표의 눈으로요. <strong>모든 단계에 같은 인물</strong>로 한 번에 정할 수도 있고, 전체 복사와 AI 열기에도 단계별 시선이 그대로 들어가요.</li>
+            <li>일부 레시피에는 <strong>이렇게 나옵니다 (예시)</strong>가 있어서, 끝까지 하면 어떤 결과물이 나오는지 미리 볼 수 있어요. <strong>공유</strong>를 누르면 레시피 링크가 복사돼요.</li>
           </ul>
+          <p class="howto-note">찾는 레시피가 없다면 <strong>찾는 레시피가 없나요? 요청하기</strong>에서 하는 일과 필요한 결과물을 하나씩 골라 보내 주세요. 요청이 많은 것부터 새 레시피로 만들어요.</p>
+        </li>
+        <li class="howto-step">
+          <h2>예시 결과 모아 보기</h2>
+          <p>위쪽 <strong>예시</strong> 버튼을 누르면 레시피를 끝까지 했을 때 나오는 결과물 20가지를 한곳에서 볼 수 있어요. AI 첫 질문에 어떻게 답했는지도 같이 나와서, 어떻게 답하면 좋을지 감을 잡기 좋아요.</p>
+        </li>
+        <li class="howto-step">
+          <h2>결과가 어땠는지 알려 주기</h2>
+          <p>버튼이나 레시피를 쓰고 돌아오면 화면 아래에 <strong>결과가 쓸 만했나요?</strong>가 한 번 나와요. 👍 또는 👎를 눌러 주세요. 👎이면 질문이 너무 많은지, 결과가 뻔한지 같은 이유를 하나 고를 수 있어요. 받은 의견은 버튼을 고치는 데 써요.</p>
+          <p class="howto-note">자주 묻지 않아요. ✕로 닫으면 하루 동안은 다시 나오지 않아요.</p>
         </li>
       </ol>
 
@@ -115,36 +149,58 @@
     <article class="container howto-inner" data-lang-block="en" lang="en">
       <p class="eyebrow">How to Use</p>
       <h1>How to use BUTTON</h1>
-      <p class="howto-lead">Tap a button to preview and copy a ready-made AI prompt, then paste it into the AI chat you use without typing anything first. The AI asks you for what it needs. Use several buttons in order to build deliverables like reports and pitch decks.</p>
+      <p class="howto-lead">Tap a button to preview and copy a ready-made AI prompt, or open it straight in an AI like ChatGPT or Claude. You don't need to type anything first: the AI asks you for what it needs. Recipes chain several buttons in order so you can finish deliverables like reports and pitch decks.</p>
 
       <ol class="howto-steps">
         <li class="howto-step">
           <h2>Pick a language</h2>
-          <p>Tap the <strong>Korean flag</strong> for Korean or the <strong>US flag</strong> for English, top right. Button names, copied prompts and button recipes all switch to that language, and your choice is remembered next time.</p>
+          <p>Tap the <strong>Korean flag</strong> for Korean or the <strong>US flag</strong> for English, top right. Button names, copied prompts and recipes all switch to that language, and your choice is remembered next time.</p>
         </li>
         <li class="howto-step">
-          <h2>Find a button</h2>
-          <p>Scroll down from the first screen, or tap <strong>See the buttons</strong> at the bottom. There are 90 buttons, 30 per screen across three screens. Each screen shows its number range at the top, and tapping <strong>01 · 31 · 61</strong> on the right jumps straight to that screen. On a computer, each turn of the mouse wheel moves one screen.</p>
+          <h2>Find what you need</h2>
+          <p>Pick what you want to make under <strong>What do you want to make?</strong> on the first screen, or type what you need into <strong>Search</strong> at the top. It finds matching recipes and buttons together.</p>
+          <p>Prefer to browse? Scroll down to the 90 buttons, 30 per screen: 1–30 open up your thinking, 31–60 analyze and polish, 61–90 make the deliverable. Tap <strong>01 · 31 · 61</strong> on the right to jump to a screen.</p>
+        </li>
+        <li class="howto-step">
+          <h2>Today's button draw</h2>
+          <p>No idea where to start? Tap <strong>Draw today's buttons</strong> just below the first screen. Once a day you get 3 buttons that work well in a row plus 1 character card. Tap a card to see what the button does, and tap <strong>Copy the whole combo</strong> to copy one prompt that walks through all three.</p>
+          <p class="howto-note">You can draw once a day, and a new draw unlocks after midnight. Draw every day to build a streak.</p>
         </li>
         <li class="howto-step">
           <h2>Tap to preview and copy</h2>
-          <p>Tapping a button opens a panel that shows what the button does, the questions the AI will ask you first, and what you get. Tap <strong>Copy prompt</strong> to copy it to your clipboard, or open a recipe that uses the button. Buttons you have copied keep a small red dot so you can see where you are.</p>
-          <p>Not sure which button to use? Pick what you want to make under <strong>What do you want to make?</strong> on the first screen, or type what you need into <strong>Search</strong> at the top right. It finds matching recipes and buttons together.</p>
+          <p>Tapping a button opens a panel that shows what the button does, the questions the AI will ask you first, and what you get. Tap <strong>Copy prompt</strong> to copy it to your clipboard. Buttons you have copied keep a small red dot so you can see where you are.</p>
           <div class="howto-demo" aria-hidden="true">
             <span class="tile copied used"><span class="tile-num">03</span><span class="tile-label">Idea Brainstorm</span></span>
-            <span class="howto-toast">Prompt copied</span>
+            <span class="howto-toast">Copied. Paste it into your AI chat</span>
           </div>
+          <ul class="howto-list">
+            <li>Under <strong>Whose eyes?</strong>, pick one of 8 character cards, like a picky team lead, a busy CEO, an investor or a curious 10-year-old. The prompt then asks the AI to write the result for that person. Tap <strong>Default</strong> to go back to the plain prompt.</li>
+            <li><strong>Often pressed next</strong> shows the buttons that most often come right after this one in recipes. Use it when you're not sure what to do next.</li>
+            <li>You can also open any recipe that uses the button right from the panel.</li>
+          </ul>
           <p class="howto-note">If you see "No prompt entered yet", that button isn't ready yet.</p>
         </li>
         <li class="howto-step">
-          <h2>Paste, then answer the AI's questions</h2>
-          <p>Paste it into the AI chat you use as it is, without typing anything first, and send (long-press and Paste on a phone, Ctrl+V or ⌘+V on a computer). Starting a new chat is fine.</p>
-          <p>The AI then asks you 2 or 3 questions. Question 1 asks for what it really needs, like your topic or material. Questions 2 and 3 come with options and a default. <strong>Answering just question 1 is enough</strong>, and the rest use the defaults. If you have material, paste it in your answer.</p>
+          <h2>Open in AI, or paste</h2>
+          <p>In the preview panel and in recipes, tap your AI under <strong>Open in AI</strong> to open it in a new tab. The prompt is copied at the same time.</p>
+          <div class="howto-demo ai-open" aria-hidden="true">
+            <span class="ai-open-label">Open in AI</span>
+            <span class="ai-open-list"><span class="ai-open-btn">ChatGPT</span><span class="ai-open-btn">Claude</span><span class="ai-open-btn">Gemini</span><span class="ai-open-btn">Perplexity</span></span>
+          </div>
+          <ul class="howto-list">
+            <li>ChatGPT, Claude and Perplexity open with the prompt already in the box. Just send it.</li>
+            <li>If the box is empty, or the AI doesn't fill it in (like Gemini), the prompt is already copied, so just paste it.</li>
+            <li>Using another AI? Paste the copied prompt into its chat (long-press and Paste on a phone, Ctrl+V or ⌘+V on a computer). Don't type anything before it, and a new chat is fine.</li>
+          </ul>
+        </li>
+        <li class="howto-step">
+          <h2>Answer the AI's questions</h2>
+          <p>Once you send the prompt, the AI asks you 2 or 3 questions. Question 1 asks for what it really needs, like your topic or material. Questions 2 and 3 come with options and a default. <strong>Answering just question 1 is enough</strong>, and the rest use the defaults. If you have material, paste it in your answer.</p>
           <p class="howto-note">The AI won't make up numbers or facts you didn't give it. It marks them [TO CONFIRM], so fill those in before you use the result.</p>
         </li>
         <li class="howto-step">
-          <h2>Follow a button recipe</h2>
-          <p>Tap the <strong>Recipes tab on the left edge</strong> of the screen to open Button Recipes. Each recipe shows which buttons to press, in which order, to build one deliverable. Tap a category at the top to narrow the list.</p>
+          <h2>Finish a deliverable with a recipe</h2>
+          <p>A recipe shows which buttons to press, in which order, to build one deliverable. Open recipes from the <strong>Recipes</strong> button at the top, the recipe section on the first screen, or the Recipes tab on the left edge. In seasons like year-end, a set of seasonal recipes is shown on its own.</p>
           <ol class="recipe-steps howto-recipe" aria-hidden="true">
             <li class="recipe-step is-input"><span class="step-badge">Answer</span><span class="step-label">Answer the AI's first question: Target Industry/Topic</span></li>
             <li class="recipe-step done"><span class="step-badge">3</span><span class="step-label">Idea Brainstorm</span></li>
@@ -152,11 +208,22 @@
             <li class="recipe-step"><span class="step-badge">61</span><span class="step-label">1-Page Report</span></li>
           </ol>
           <ul class="howto-list">
-            <li>Tap a <strong>number</strong> to copy that button's prompt right from the recipe. Go top to bottom, pasting each one into the same AI conversation. Copied steps turn red.</li>
-            <li>The <strong>Answer</strong> step is not something to type in advance. It is what you tell the AI when it asks, after you paste the first button.</li>
-            <li>From the next button on, the AI skips questions you already answered and keeps going.</li>
-            <li>You can keep the recipes open while tapping buttons. Close them by tapping the tab again, or with Esc on a computer.</li>
+            <li>Pick a recipe to open its step-by-step panel. Tap <strong>Copy step 1</strong> and go in order, pasting each step into the same AI chat. Answer the AI's questions, then move on. Your progress is saved, so you can come back later with <strong>Continue</strong>.</li>
+            <li>The <strong>Answer</strong> step is not something to type in advance. It is what you tell the AI when it asks, after you paste the first button. From the next button on, the AI skips questions you already answered.</li>
+            <li><strong>Copy all steps at once</strong> copies the whole recipe as one long prompt. The AI goes one step at a time and moves on when you say "next".</li>
+            <li>Each step can use a different person's eyes: draft for a new hire, review as a picky team lead, finish for a busy CEO. Use <strong>Same person for all steps</strong> to set them all at once. Copy-all and Open in AI keep each step's viewpoint.</li>
+            <li>Some recipes include <strong>What you get (example)</strong>, so you can see the finished result before you start. Tap <strong>Share</strong> to copy a link to the recipe.</li>
           </ul>
+          <p class="howto-note">Can't find the recipe you need? Tap <strong>Can't find your recipe? Request one</strong>, pick your kind of work and what you need to produce, and send it. We build the most requested ones first.</p>
+        </li>
+        <li class="howto-step">
+          <h2>See example results</h2>
+          <p>Tap <strong>Examples</strong> at the top to see 20 finished results from recipes in one place. Each one also shows how the first AI question was answered, so you get a feel for what to say.</p>
+        </li>
+        <li class="howto-step">
+          <h2>Tell us how it went</h2>
+          <p>After you use a button or recipe and come back, <strong>Was the result useful?</strong> appears once at the bottom of the screen. Tap 👍 or 👎. With 👎 you can pick a reason, like too many questions or too generic. We use your answers to improve the buttons.</p>
+          <p class="howto-note">It won't ask often. Close it with ✕ and it stays away for a day.</p>
         </li>
       </ol>
 
