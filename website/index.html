@@ -8,13 +8,16 @@
     // 처음 오는 방문자는 브라우저 언어를 따름(한국어면 한국어, 그 밖은 영어). 전에 국기를 눌러 고른 언어가 있으면 그 언어를 바로 적용
     try { var l = localStorage.getItem('lang'); if (l !== 'ko' && l !== 'en') { l = /^ko\b/i.test(navigator.language || '') ? 'ko' : 'en'; localStorage.setItem('lang', l); } document.documentElement.lang = l; } catch (e) {}
   </script>
-  <title>BUTTON · 90 Copy-Paste AI Prompts &amp; 168 Recipes for Work</title>
+  <title>BUTTON 버튼 · 90 Copy-Paste AI Prompts &amp; 168 Recipes for Work</title>
   <meta name="application-name" content="BUTTON">
   <meta name="apple-mobile-web-app-title" content="BUTTON">
   <meta property="og:site_name" content="BUTTON">
   <meta property="og:title" content="BUTTON · Let the buttons do the thinking">
   <meta name="description" content="Let the buttons do the thinking. You just press. 90 free copy-paste AI prompts and 168 step-by-step recipes for reports, plans, emails and pitch decks in ChatGPT, Claude or Gemini.">
   <link rel="canonical" href="https://button.backtohome.kr/">
+  <link rel="alternate" hreflang="en" href="https://button.backtohome.kr/">
+  <link rel="alternate" hreflang="ko" href="https://button.backtohome.kr/ko/">
+  <link rel="alternate" hreflang="x-default" href="https://button.backtohome.kr/">
   <meta property="og:description" content="Get the results you want from AI with 90 buttons and 168 recipes, no prompt skills needed. Tap a button to copy its prompt.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://button.backtohome.kr/">
@@ -45,7 +48,8 @@
   <!-- Google AdSense (자동 광고) -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2568905754072938"
      crossorigin="anonymous"></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"BUTTON","alternateName":"BUTTON PORTALMAKER","url":"https://button.backtohome.kr/","inLanguage":["en","ko"],"description":"90 free copy-paste AI prompts and 168 step-by-step prompt recipes for work."}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "@id": "https://button.backtohome.kr/#website", "name": "BUTTON", "alternateName": ["버튼", "버튼 BUTTON", "BUTTON 버튼", "버튼 프롬프트", "BUTTON PORTALMAKER", "button.backtohome.kr"], "url": "https://button.backtohome.kr/", "inLanguage": ["ko", "en"], "description": "복사해서 바로 쓰는 AI 프롬프트 버튼 90개와 레시피 168개. 90 free copy-paste AI prompts and 168 prompt recipes for work.", "publisher": {"@id": "https://button.backtohome.kr/#org"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "@id": "https://button.backtohome.kr/#org", "name": "BUTTON", "alternateName": ["버튼", "버튼 BUTTON", "PORTALMAKER"], "url": "https://button.backtohome.kr/", "logo": "https://button.backtohome.kr/assets/apple-touch-icon.png", "slogan": "생각은 버튼이 할게요. 당신은 누르기만 하세요."}</script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
@@ -70,7 +74,7 @@
       <canvas class="hero-canvas" id="hero-cone" role="img" aria-label="작은 카드들이 나선을 그리며 모인 원뿔이 별똥별을 따라 날아가는 애니메이션"></canvas>
       <div class="container hero-copy">
         <p class="eyebrow" data-i18n="eyebrow">Back to home</p>
-        <h1 class="sr-only">BUTTON PORTALMAKER</h1>
+        <h1 class="sr-only">BUTTON 버튼 PORTALMAKER</h1>
         <div class="hero-brand" data-path-draw data-text="BUTTON|PORTALMAKER" data-from="#fff2d0" data-to="#c8463c" data-stroke="4"></div>
         <p class="lead" data-i18n="lead">Let the buttons do the thinking. You just press.</p>
         <p class="hero-sub" data-i18n="sub">90 AI prompts and 168 recipes. Paste one into any AI chat, answer its few questions, and get the work document.</p>
@@ -212,7 +216,7 @@
           <li><a class="tile" href="/prompts/90/" data-ko="시각화차트코드" data-en="Mermaid Chart"><span class="tile-num">90</span><span class="tile-label">Mermaid Chart</span></a></li>
         </ul>
         <footer class="site-footer">
-          <p>&copy; <span id="year"></span> BUTTON. All rights reserved. <span class="footer-links"><a href="/prompts/">Prompts</a> · <a href="/recipes/">Recipes</a> · <a href="/ko/prompts/">프롬프트</a> · <a href="/ko/recipes/">레시피</a></span></p>
+          <p>&copy; <span id="year"></span> BUTTON. All rights reserved. <span class="footer-links"><a href="/prompts/">Prompts</a> · <a href="/recipes/">Recipes</a> · <a href="/ko/" hreflang="ko">버튼 한국어</a> · <a href="/ko/prompts/">프롬프트</a> · <a href="/ko/recipes/">레시피</a></span></p>
         </footer>
       </div>
     </section>
