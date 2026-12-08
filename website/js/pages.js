@@ -42,6 +42,33 @@
     return Promise.resolve(fallbackCopy(text));
   }
 
+  // 지금 페이지가 레시피면 그 번호 (피드백은 레시피 단위로 받음)
+  var recipeNo = (location.pathname.match(/\/recipes\/(\d+)\//) || [])[1];
+  var h1 = document.querySelector('h1');
+  var pageName = h1 ? h1.textContent.trim() : '';
+  function item(btn) {
+    if (recipeNo) return { t: 'r', n: parseInt(recipeNo, 10), name: pageName };
+    return { t: 'b', n: parseInt(btn.getAttribute('data-n'), 10), name: pageName };
+  }
+
+  // 복사 버튼 옆에 "AI에서 바로 열기" (버튼 페이지는 첫 복사 버튼에만)
+  if (window.AIOpen) {
+    var seen = {};
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+      var id = btn.getAttribute('data-copy');
+      if (seen[id]) return;
+      seen[id] = true;
+      var src = document.getElementById(id);
+      var row = btn.closest('.seo-copy-row') || btn.parentNode;
+      row.insertAdjacentElement('afterend', window.AIOpen.row({
+        getText: function () { return src ? src.textContent : ''; },
+        item: item(btn),
+        source: btn.getAttribute('data-source') || 'page',
+        compact: !!recipeNo
+      }));
+    });
+  }
+
   document.querySelectorAll('.copy-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var src = document.getElementById(btn.getAttribute('data-copy'));
@@ -50,6 +77,7 @@
         show(ok ? body.getAttribute('data-copied') : body.getAttribute('data-copy-fail'));
         if (!ok) return;
         btn.classList.add('done');
+        if (window.Feedback) window.Feedback.remember(item(btn));
         var step = btn.closest('.seo-step');
         if (step) step.classList.add('done');
         if (window.gtag) gtag('event', 'button_copy', {

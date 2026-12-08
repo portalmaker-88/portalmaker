@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """검색 노출용 정적 페이지 만들기 (BUTTON)
 
-버튼 90개와 레시피 160개를 각각 한 페이지씩, 영어(/...)와 한국어(/ko/...)로 만들어
+버튼 90개와 레시피를 각각 한 페이지씩, 영어(/...)와 한국어(/ko/...)로 만들어
 website/ 안에 저장합니다. 검색엔진은 자바스크립트로 불러오는 내용보다 HTML에 바로 있는
 글을 훨씬 잘 읽기 때문에, 시트 내용을 미리 HTML로 구워 둡니다.
 
@@ -298,6 +298,8 @@ def page(lang, path, title, desc, body, ld=(), og_type="article"):
 
   <script src="/js/main.js?v=dev"></script>
   <script src="/js/flow-bg.js?v=dev"></script>
+  <script src="/js/feedback.js?v=dev"></script>
+  <script src="/js/ai-open.js?v=dev"></script>
   <script src="/js/pages.js?v=dev"></script>
 </body>
 </html>
@@ -549,14 +551,14 @@ def prompts_index(lang):
 def recipes_index(lang):
     t = T[lang]
     if lang == "ko":
-        title = "AI 프롬프트 레시피 160개: 보고서·기획서·발표자료 만들기 · BUTTON"
-        desc = "신사업, 마케팅, 기획, 세일즈, 인사, 데이터 업무를 AI로 끝내는 단계별 프롬프트 레시피 160개. 버튼을 순서대로 복사해 붙여넣기만 하세요."
-        h1 = "AI 프롬프트 레시피 160개"
+        title = f"AI 프롬프트 레시피 {len(recipes)}개: 보고서·기획서·발표자료 만들기 · BUTTON"
+        desc = f"신사업, 마케팅, 기획, 세일즈, 인사, 데이터 업무를 AI로 끝내는 단계별 프롬프트 레시피 {len(recipes)}개. 버튼을 순서대로 복사해 붙여넣기만 하세요."
+        h1 = f"AI 프롬프트 레시피 {len(recipes)}개"
         lead = "결과물 하나를 만드는 버튼 순서예요. 차례로 복사해 같은 AI 대화창에 붙여넣으면 돼요."
     else:
-        title = "160 AI Prompt Recipes for Reports, Plans and Pitch Decks · BUTTON"
+        title = f"{len(recipes)} AI Prompt Recipes for Reports, Plans and Pitch Decks · BUTTON"
         desc = "Step-by-step AI prompt recipes for strategy, marketing, product, sales, HR, operations and data work. Copy each button in order and paste it into your AI chat."
-        h1 = "160 AI prompt recipes"
+        h1 = f"{len(recipes)} AI prompt recipes"
         lead = "Each recipe is a sequence of buttons that builds one finished deliverable. Copy them in order into the same AI chat."
     path = "recipes/"
     crumbs = [(t["home"], "/"), (t["recipes"], url(lang, path))]

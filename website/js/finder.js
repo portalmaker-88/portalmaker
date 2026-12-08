@@ -108,6 +108,7 @@
   }
   function pad(n) { return n < 10 ? '0' + n : String(n); }
   function track(name, params) { if (window.gtag) gtag('event', name, params || {}); }
+  function remember(type, n, name) { if (window.Feedback) window.Feedback.remember({ t: type, n: n, name: name }); }
 
   // 프롬프트에서 첫 줄(하는 일), AI가 물어볼 질문, 결과물 설명을 뽑음 (tools/build_seo_pages.py와 같은 규칙)
   function parsePrompt(text) {
@@ -249,6 +250,7 @@
         if (!ok) return;
         copyBtn.textContent = tx.copied;
         copyBtn.classList.add('is-done');
+        remember('b', n, b.name);
       });
     });
     actions.appendChild(copyBtn);
@@ -256,6 +258,11 @@
     detail.href = (lang() === 'ko' ? '/ko' : '') + '/prompts/' + n + '/';
     actions.appendChild(detail);
     body.appendChild(actions);
+    if (window.AIOpen) body.appendChild(window.AIOpen.row({
+      getText: function () { var x = app.getButton(n); return x && x.prompt; },
+      item: { t: 'b', n: n, name: b.name },
+      source: 'preview'
+    }));
 
     var rs = recipesFor(n);
     if (rs.length) {
@@ -578,6 +585,15 @@
       go.disabled = !(nb && nb.prompt);
       go.addEventListener('click', function () { copyStep(r, next); });
       actions.appendChild(go);
+      if (window.AIOpen) {
+        var nx = next;
+        actions.appendChild(window.AIOpen.row({
+          getText: function () { var x = app.getButton(nx.num); return x && x.prompt; },
+          item: { t: 'r', n: r.no, name: r.name },
+          source: 'runner',
+          onUse: function () { window.RecipePanel.markDone(r.no, nx.si, 'runner_ai'); }
+        }));
+      }
       actions.appendChild(el('p', 'rn-howto', tx.howto));
     } else {
       actions.appendChild(el('p', 'rn-done', tx.allDone));
@@ -594,25 +610,42 @@
     allBtn.addEventListener('click', function () { copyAll(r, allBtn); });
     all.appendChild(allBtn);
     all.appendChild(el('p', 'rn-all-hint', tx.copyAllHint));
+    if (window.AIOpen) all.appendChild(window.AIOpen.row({
+      getText: function () { return allText(r); },
+      item: { t: 'r', n: r.no, name: r.name },
+      source: 'runner_all',
+      compact: true
+    }));
     body.appendChild(all);
   }
 
   function copyStep(r, x) {
     app.copyButton(x.num, 'runner').then(function (ok) {
-      if (ok) window.RecipePanel.markDone(r.no, x.si, 'runner'); // recipe:progress 알림 → 다시 그림
+      if (!ok) return;
+      remember('r', r.no, r.name);
+      window.RecipePanel.markDone(r.no, x.si, 'runner'); // recipe:progress 알림 → 다시 그림
     });
   }
 
-  function copyAll(r, btn) {
+  // 레시피 전체를 한 프롬프트로. 아직 못 불러온 버튼이 있으면 ''
+  function allText(r) {
     var tx = t();
     var parts = [fmt(tx.allHead, { n: r.steps.length, name: r.name })];
     for (var i = 0; i < r.steps.length; i++) {
       var b = app.getButton(r.steps[i].num);
-      if (!b || !b.prompt) { app.toast(tx.loading); return; }
+      if (!b || !b.prompt) return '';
       parts.push(fmt(tx.allStep, { n: i + 1, label: b.name }) + '\n' + b.prompt);
     }
-    app.copyText(parts.join('\n\n')).then(function (ok) {
+    return parts.join('\n\n');
+  }
+
+  function copyAll(r, btn) {
+    var tx = t();
+    var text = allText(r);
+    if (!text) { app.toast(tx.loading); return; }
+    app.copyText(text).then(function (ok) {
       if (!ok) return;
+      remember('r', r.no, r.name);
       app.toast(tx.copiedAll);
       btn.textContent = tx.copiedAll;
       track('recipe_copy_all', { recipe_number: r.no, steps_total: r.steps.length });
@@ -638,31 +671,80 @@
   // ===== (4) 첫 화면 레시피 섹션: 이어서 하기 + 추천 레시피 =====
   // 추천은 분야별로 많이 찾을 만한 결과물 6개 (조회 데이터가 쌓이면 바꿀 것)
   var FEATURED = [86, 91, 90, 92, 48, 67]; // 원페이지 보고서, 회의록, 업무 요청 메일, 임원 보고 PPT, 카드뉴스, B2B 제안서
+  // 시즌 레시피: 기간 안에만 첫 화면 레시피 위에 따로 보여 줌. 시즌이 바뀌면 이 목록만 바꾸면 됨
+  var SEASON = {
+    from: '2026-12-01', until: '2027-01-31',
+    nos: [161, 163, 162, 164, 166, 168],
+    ko: '지금 시즌: 연말·연초', en: 'This season: year-end and new year',
+    subKo: '평가, 회고, 내년 계획, 감사 인사까지 이맘때 꼭 하는 일', subEn: 'Reviews, retros, next year\'s plan and thank-you notes'
+  };
+  function seasonOn() {
+    var d = new Date(), pad2 = function (x) { return x < 10 ? '0' + x : String(x); };
+    var today = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    return today >= SEASON.from && today <= SEASON.until;
+  }
+  function renderSeason(box, tx, card, cont) {
+    var wrap = document.getElementById('home-season');
+    if (!seasonOn()) { if (wrap) wrap.remove(); return null; }
+    if (!wrap) {
+      wrap = el('div', 'home-season');
+      wrap.id = 'home-season';
+      box.parentNode.insertBefore(wrap, box);
+    }
+    wrap.textContent = '';
+    var ko = lang() === 'ko';
+    var shown = {};
+    // 이어서 하던 레시피는 시즌 목록보다 위에
+    if (cont.length) {
+      var cu = el('ul', 'home-recipes hs-continue');
+      cont.forEach(function (c) {
+        shown[c.no] = true;
+        cu.appendChild(card(c.no, c.name, fmt(tx.progressLabel, { a: c.done, b: c.total }), true));
+      });
+      wrap.appendChild(cu);
+    }
+    wrap.appendChild(el('h3', 'hs-title', ko ? SEASON.ko : SEASON.en));
+    wrap.appendChild(el('p', 'hs-sub', ko ? SEASON.subKo : SEASON.subEn));
+    var ul = el('ul', 'home-recipes hs-list');
+    SEASON.nos.forEach(function (no) {
+      var r = window.RecipePanel.detail(no);
+      if (!r || shown[no]) return;
+      shown[no] = true;
+      ul.appendChild(card(no, r.name, r.steps.length + ' ' + tx.steps, false, 'home_season'));
+    });
+    if (!ul.children.length) { wrap.remove(); return null; }
+    wrap.appendChild(ul);
+    wrap.appendChild(el('h3', 'hs-title hs-popular', ko ? '많이 찾는 레시피' : 'Popular recipes'));
+    return shown;
+  }
   function renderHomeRecipes() {
     var box = document.getElementById('home-recipes');
     if (!box || !window.RecipePanel) return;
     var tx = t();
     box.textContent = '';
     var cont = window.RecipePanel.inProgress().slice(0, 1);
+    var inSeason = renderSeason(box, tx, card, cont);
     var seen = {};
+    if (inSeason) cont = []; // 시즌 칸 맨 위에 이미 그림
+    else inSeason = {};
     cont.forEach(function (c) {
       seen[c.no] = true;
       box.appendChild(card(c.no, c.name, fmt(tx.progressLabel, { a: c.done, b: c.total }), true));
     });
     FEATURED.forEach(function (no) {
-      if (seen[no]) return;
+      if (seen[no] || inSeason[no]) return;
       var r = window.RecipePanel.detail(no);
       if (!r) return;
       box.appendChild(card(no, r.name, (r.cat ? r.cat + ' · ' : '') + r.steps.length + ' ' + tx.steps, false));
     });
-    function card(no, name, sub, isCont) {
+    function card(no, name, sub, isCont, from) {
       var li = el('li');
       var a = el('button', 'hr-card' + (isCont ? ' is-continue' : ''));
       a.type = 'button';
       a.appendChild(el('span', 'hr-no', tx.recipe + ' ' + no));
       a.appendChild(el('span', 'hr-name', name));
       a.appendChild(el('span', 'hr-sub', sub));
-      a.addEventListener('click', function () { openRunner(no, isCont ? 'home_continue' : 'home'); });
+      a.addEventListener('click', function () { openRunner(no, from || (isCont ? 'home_continue' : 'home')); });
       li.appendChild(a);
       return li;
     }
