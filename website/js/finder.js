@@ -639,6 +639,7 @@
     loadExamples();
     renderExample(r, body, tx);
 
+    if (window.Personas) body.appendChild(window.Personas.stepAllRow({ no: r.no, count: r.steps.length, source: 'runner_all' }));
     var ol = el('ol', 'rn-steps');
     r.steps.forEach(function (x, i) {
       var b = app.getButton(x.num);
@@ -653,8 +654,12 @@
       btn.appendChild(txt);
       btn.insertAdjacentHTML('beforeend', '<svg class="rn-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>');
       btn.setAttribute('aria-label', fmt(tx.copyStep, { n: i + 1, label: (b && b.name) || x.label }));
-      btn.addEventListener('click', function () { copyStep(r, x); });
+      btn.addEventListener('click', function () { copyStep(r, x, i); });
+      var pid = stepPersona(r, i);
+      if (pid) txt.appendChild(el('span', 'rn-step-persona', window.Personas.name(pid)));
       li.appendChild(btn);
+      // 단계마다 다른 인물 (js/personas.js)
+      if (window.Personas) li.appendChild(window.Personas.stepSelect({ no: r.no, step: i, source: 'runner' }));
       ol.appendChild(li);
     });
     body.appendChild(ol);
@@ -666,12 +671,12 @@
       var go = el('button', 'pv-copy rn-next', fmt(tx.copyStep, { n: idx + 1, label: (nb && nb.name) || next.label }));
       go.type = 'button';
       go.disabled = !(nb && nb.prompt);
-      go.addEventListener('click', function () { copyStep(r, next); });
+      go.addEventListener('click', function () { copyStep(r, next, idx); });
       actions.appendChild(go);
       if (window.AIOpen) {
-        var nx = next;
+        var nx = next, nxi = idx;
         actions.appendChild(window.AIOpen.row({
-          getText: function () { var x = app.getButton(nx.num); return x && x.prompt; },
+          getText: function () { var x = app.getButton(nx.num); return x && stepText(r, nxi, x.prompt); },
           item: { t: 'r', n: r.no, name: r.name },
           source: 'runner',
           onUse: function () { window.RecipePanel.markDone(r.no, nx.si, 'runner_ai'); }
@@ -702,8 +707,14 @@
     body.appendChild(all);
   }
 
-  function copyStep(r, x) {
-    app.copyButton(x.num, 'runner').then(function (ok) {
+  // 레시피 단계 i에 고른 인물 (없으면 '')
+  function stepPersona(r, i) { return window.Personas ? window.Personas.stepGet(r.no, i) : ''; }
+  function stepText(r, i, prompt) { var pid = stepPersona(r, i); return pid ? window.Personas.apply(prompt, pid) : prompt; }
+
+  function copyStep(r, x, i) {
+    var pid = stepPersona(r, i);
+    var done = pid ? copyPersona(x.num, pid, 'runner') : app.copyButton(x.num, 'runner');
+    done.then(function (ok) {
       if (!ok) return;
       remember('r', r.no, r.name);
       window.RecipePanel.markDone(r.no, x.si, 'runner'); // recipe:progress 알림 → 다시 그림
@@ -717,7 +728,7 @@
     for (var i = 0; i < r.steps.length; i++) {
       var b = app.getButton(r.steps[i].num);
       if (!b || !b.prompt) return '';
-      parts.push(fmt(tx.allStep, { n: i + 1, label: b.name }) + '\n' + b.prompt);
+      parts.push(fmt(tx.allStep, { n: i + 1, label: b.name }) + '\n' + stepText(r, i, b.prompt));
     }
     return parts.join('\n\n');
   }
@@ -731,7 +742,7 @@
       remember('r', r.no, r.name);
       app.toast(tx.copiedAll);
       btn.textContent = tx.copiedAll;
-      track('recipe_copy_all', { recipe_number: r.no, steps_total: r.steps.length });
+      track('recipe_copy_all', { recipe_number: r.no, steps_total: r.steps.length, personas: window.Personas ? window.Personas.stepCount(r.no) : 0 });
     });
   }
 
@@ -746,6 +757,12 @@
     track('recipe_start', { recipe_number: no, from: from || 'other' });
   }
 
+  document.addEventListener('recipe-persona:change', function () {
+    if (!runner.isOpen()) return;
+    var a = document.activeElement, keep = a && a.classList && a.classList.contains('step-persona') ? Array.prototype.indexOf.call(runner.body.querySelectorAll('.step-persona'), a) : -1;
+    renderRunner();
+    if (keep >= 0) { var f = runner.body.querySelectorAll('.step-persona')[keep]; if (f) f.focus({ preventScroll: true }); }
+  });
   document.addEventListener('recipe:progress', function () {
     if (runner.isOpen()) renderRunner();
     renderHomeRecipes();

@@ -1106,3 +1106,29 @@ button.dd-card:focus-visible .dd-front { outline: var(--focus-ring); outline-off
   .dd-inner { transition: none; }
   .daily-cards.is-animating .dd-inner, .daily-cards:not(.is-revealed) .dd-inner { animation: none; }
 }
+
+/* ===== 레시피 단계마다 인물 고르기 (js/personas.js stepSelect / stepAllRow) ===== */
+.step-persona {
+  max-width: 100%; min-height: var(--size-element-md); padding: 0 1.9rem 0 .7rem;
+  border: 1px solid var(--color-border); border-radius: var(--radius-element);
+  background: var(--color-neutral) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5' fill='none' stroke='%23c9c2b5' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right .5rem center / 16px;
+  color: var(--color-text-secondary); font: inherit; font-size: .82rem; font-weight: var(--font-weight-semibold);
+  -webkit-appearance: none; appearance: none; cursor: pointer; text-overflow: ellipsis;
+}
+.step-persona:hover { border-color: var(--color-border-emphasized); color: var(--color-text-primary); }
+.step-persona:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.step-persona.is-set { border-color: var(--color-accent); background-color: var(--color-accent-muted); color: var(--color-text-primary); }
+.step-persona option { background: var(--color-background-popover); color: var(--color-text-primary); }
+.step-persona-all { margin: 1rem 0 .7rem; }
+.step-persona-intro { margin: 0 0 .5rem; font-size: .82rem; color: var(--color-text-supporting); }
+.step-persona-wide { width: 100%; max-width: 360px; min-height: var(--size-element-lg); font-size: .88rem; }
+/* 진행 창: 단계 버튼 오른쪽에 인물 상자 */
+.rn-step { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 6px; }
+.rn-step .step-persona { width: 9.5rem; min-height: 100%; }
+.rn-step-persona { font-size: .75rem; color: var(--color-text-accent); }
+/* 레시피 페이지: 복사 버튼 옆 */
+.seo-step-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.seo-step-actions .step-persona { min-height: var(--size-element-lg); }
+@media (max-width: 600px) {
+  .rn-step .step-persona { width: 6.6rem; padding-right: 1.6rem; font-size: .76rem; }
+}

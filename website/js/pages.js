@@ -61,7 +61,7 @@
       var src = document.getElementById(id);
       var row = btn.closest('.seo-copy-row') || btn.parentNode;
       var aiRow = window.AIOpen.row({
-        getText: function () { return src ? withPersona(src.textContent) : ''; },
+        getText: function () { return src ? withPersona(src.textContent, btn) : ''; },
         item: item(btn),
         source: btn.getAttribute('data-source') || 'page',
         compact: !!recipeNo
@@ -73,14 +73,40 @@
       }
     });
   }
-  // 인물을 고른 상태면 버튼 프롬프트 앞에 시선 단락을 붙임 (레시피 페이지는 그대로)
-  function withPersona(text) { return !recipeNo && window.Personas ? window.Personas.apply(text) : text; }
+  // 인물을 고른 상태면 프롬프트 앞에 시선 단락을 붙임
+  // 버튼 페이지: 고른 인물 하나 / 레시피 페이지: 단계마다 고른 인물(btn이 그 단계의 복사 버튼)
+  function withPersona(text, btn) {
+    if (!window.Personas) return text;
+    if (!recipeNo) return window.Personas.apply(text);
+    var i = stepIndex(btn);
+    var pid = i >= 0 ? window.Personas.stepGet(+recipeNo, i) : '';
+    return pid ? window.Personas.apply(text, pid) : text;
+  }
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.seo-step'));
+  function stepIndex(btn) { var st = btn && btn.closest('.seo-step'); return st ? steps.indexOf(st) : -1; }
+  // 레시피 페이지: 단계마다 인물 고르기 + 모든 단계에 같은 인물
+  if (recipeNo && window.Personas && steps.length) {
+    var no = +recipeNo;
+    var list = steps[0].parentNode;
+    list.insertAdjacentElement('beforebegin', window.Personas.stepAllRow({ no: no, count: steps.length, source: 'recipe_page_all' }));
+    steps.forEach(function (st, i) {
+      var actions = st.querySelector('.seo-step-actions');
+      if (actions) actions.appendChild(window.Personas.stepSelect({ no: no, step: i, source: 'recipe_page' }));
+    });
+    // "모든 단계" 상자로 바꾸면 단계 상자들도 맞춤
+    document.addEventListener('recipe-persona:change', function () {
+      steps.forEach(function (st, i) {
+        var sel = st.querySelector('.step-persona');
+        if (sel && document.activeElement !== sel) { sel.value = window.Personas.stepGet(no, i); sel.classList.toggle('is-set', !!sel.value); }
+      });
+    });
+  }
 
   document.querySelectorAll('.copy-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var src = document.getElementById(btn.getAttribute('data-copy'));
       if (!src) return;
-      copy(withPersona(src.textContent)).then(function (ok) {
+      copy(withPersona(src.textContent, btn)).then(function (ok) {
         show(ok ? body.getAttribute('data-copied') : body.getAttribute('data-copy-fail'));
         if (!ok) return;
         btn.classList.add('done');
@@ -91,7 +117,7 @@
           button_number: parseInt(btn.getAttribute('data-n'), 10),
           source: btn.getAttribute('data-source') || 'page',
           language: lang,
-          persona: (!recipeNo && window.Personas && window.Personas.current()) || 'none'
+          persona: (window.Personas && (recipeNo ? window.Personas.stepGet(+recipeNo, stepIndex(btn)) : window.Personas.current())) || 'none'
         });
       });
     });
