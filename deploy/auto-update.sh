@@ -19,6 +19,13 @@ if [ ! -f "$STATS_OUT" ] || [ -n "$(find "$STATS_OUT" -mmin +9 2>/dev/null)" ]; 
     || echo "[$(date '+%F %T')] 방문 통계 집계 실패"
 fi
 
+# 3시간마다 정부 지원사업 공고 받기 (인증키가 있을 때만 실제로 받음). 실패해도 사이트 반영은 계속함
+SUPPORT_OUT=/var/www/website/stats/support.json
+if [ ! -f "$SUPPORT_OUT" ] || [ -n "$(find "$SUPPORT_OUT" -mmin +179 2>/dev/null)" ]; then
+  timeout 150 nice python3 "$REPO/deploy/support-fetch.py" \
+    || echo "[$(date '+%F %T')] 지원사업 공고 받기 실패"
+fi
+
 git -C "$REPO" fetch -q origin main
 LOCAL="$(git -C "$REPO" rev-parse HEAD)"
 REMOTE="$(git -C "$REPO" rev-parse origin/main)"

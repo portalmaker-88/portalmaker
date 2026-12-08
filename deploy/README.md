@@ -84,3 +84,9 @@ sudo bash ~/portalmaker/deploy/migrate-server.sh 터널토큰
 ```
 5. Cloudflare 대시보드에서 연결이 2개로 보이면, 옛 서버에서 `sudo systemctl disable --now cloudflared`
    (되돌리기: 옛 서버에서 `sudo systemctl enable --now cloudflared`)
+
+## 정부 지원사업 공고 (support-fetch.py)
+
+- `auto-update.sh` 가 3시간마다 `support-fetch.py` 를 실행해 K-Startup·기업마당 공고를 `/var/www/website/stats/support.json` 으로 저장합니다. 사이트의 `js/support.js` 가 이 파일을 읽어 첫 화면과 `/ko/support/` 에 보여 줍니다.
+- 인증키는 서버의 `~/.config/portalmaker/env` 에만 둡니다 (`DATA_GO_KR_KEY=`, `BIZINFO_KEY=`). 처음 한 번 `bash ~/portalmaker/deploy/set-support-key.sh` 를 실행하면 키를 붙여넣어 저장하고 바로 한 번 받아 봅니다.
+- 키가 없으면 공고 없이 "준비 중" 화면이 나오고, 첫 화면의 지원사업 칸은 숨겨집니다.

@@ -70,6 +70,22 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://button.backtohome.kr/examples/"/>
   </url>
   <url>
+    <loc>https://button.backtohome.kr/support/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://button.backtohome.kr/support/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://button.backtohome.kr/ko/support/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://button.backtohome.kr/support/"/>
+  </url>
+  <url>
+    <loc>https://button.backtohome.kr/ko/support/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://button.backtohome.kr/support/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://button.backtohome.kr/ko/support/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://button.backtohome.kr/support/"/>
+  </url>
+  <url>
     <loc>https://button.backtohome.kr/prompts/1/</loc>
     <lastmod>2026-12-08</lastmod>
     <priority>0.7</priority>
