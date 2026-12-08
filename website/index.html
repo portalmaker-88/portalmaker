@@ -8,14 +8,14 @@
     // 처음 오는 방문자는 브라우저 언어를 따름(한국어면 한국어, 그 밖은 영어). 전에 국기를 눌러 고른 언어가 있으면 그 언어를 바로 적용
     try { var l = localStorage.getItem('lang'); if (l !== 'ko' && l !== 'en') { l = /^ko\b/i.test(navigator.language || '') ? 'ko' : 'en'; localStorage.setItem('lang', l); } document.documentElement.lang = l; } catch (e) {}
   </script>
-  <title>BUTTON · 90 Copy-Paste AI Prompts &amp; 160 Recipes for Work</title>
+  <title>BUTTON · 90 Copy-Paste AI Prompts &amp; 168 Recipes for Work</title>
   <meta name="application-name" content="BUTTON">
   <meta name="apple-mobile-web-app-title" content="BUTTON">
   <meta property="og:site_name" content="BUTTON">
   <meta property="og:title" content="BUTTON · Let the buttons do the thinking">
-  <meta name="description" content="Let the buttons do the thinking. You just press. 90 free copy-paste AI prompts and 160 step-by-step recipes for reports, plans, emails and pitch decks in ChatGPT, Claude or Gemini.">
+  <meta name="description" content="Let the buttons do the thinking. You just press. 90 free copy-paste AI prompts and 168 step-by-step recipes for reports, plans, emails and pitch decks in ChatGPT, Claude or Gemini.">
   <link rel="canonical" href="https://button.backtohome.kr/">
-  <meta property="og:description" content="Get the results you want from AI with 90 buttons and 160 recipes, no prompt skills needed. Tap a button to copy its prompt.">
+  <meta property="og:description" content="Get the results you want from AI with 90 buttons and 168 recipes, no prompt skills needed. Tap a button to copy its prompt.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://button.backtohome.kr/">
   <meta property="og:image" content="https://button.backtohome.kr/assets/og-image.png">
@@ -45,7 +45,7 @@
   <!-- Google AdSense (자동 광고) -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2568905754072938"
      crossorigin="anonymous"></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"BUTTON","alternateName":"BUTTON PORTALMAKER","url":"https://button.backtohome.kr/","inLanguage":["en","ko"],"description":"90 free copy-paste AI prompts and 160 step-by-step prompt recipes for work."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"BUTTON","alternateName":"BUTTON PORTALMAKER","url":"https://button.backtohome.kr/","inLanguage":["en","ko"],"description":"90 free copy-paste AI prompts and 168 step-by-step prompt recipes for work."}</script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
@@ -72,7 +72,7 @@
         <h1 class="sr-only">BUTTON PORTALMAKER</h1>
         <div class="hero-brand" data-path-draw data-text="BUTTON|PORTALMAKER" data-from="#fff2d0" data-to="#c8463c" data-stroke="4"></div>
         <p class="lead" data-i18n="lead">Let the buttons do the thinking. You just press.</p>
-        <p class="hero-sub" data-i18n="sub">90 AI prompts and 160 recipes. Paste one into any AI chat, answer its few questions, and get the work document.</p>
+        <p class="hero-sub" data-i18n="sub">90 AI prompts and 168 recipes. Paste one into any AI chat, answer its few questions, and get the work document.</p>
         <div class="make">
           <p class="make-title" id="make-title" data-i18n="makeTitle">What do you want to make?</p>
           <div class="make-chips" role="group" aria-labelledby="make-title">
@@ -97,7 +97,7 @@
         <h2 class="recipes-home-title" id="recipes-home-title" data-i18n="hrTitle">A few buttons, one finished deliverable</h2>
         <p class="recipes-home-lead" data-i18n="hrLead">A recipe is the button order for one deliverable. Pick one and it walks you through the prompt to copy at each step.</p>
         <ul class="home-recipes" id="home-recipes"></ul>
-        <button type="button" class="recipes-home-all" id="home-recipes-all" data-i18n="hrAll">See all 160 recipes</button>
+        <button type="button" class="recipes-home-all" id="home-recipes-all" data-i18n="hrAll">See all 168 recipes</button>
       </div>
     </section>
 
@@ -243,6 +243,8 @@
   <script src="js/flow-bg.js?v=20261104m"></script>
   <script src="data/recipes.js?v=20261104"></script>
   <script src="js/side-panel.js?v=dev"></script>
+  <script src="js/feedback.js?v=dev"></script>
+  <script src="js/ai-open.js?v=dev"></script>
   <script src="js/finder.js?v=dev"></script>
 </body>
 </html>

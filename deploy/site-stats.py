@@ -5,6 +5,11 @@
   /var/www/website/stats/daily.txt   date,pageviews,ai_cite,ai_ref,ai_crawl
   /var/www/website/stats/agents.txt  date,kind,agent,count
   /var/www/website/stats/meta.txt    key,value  (마지막 집계 시각, 오류 등)
+  /var/www/website/stats/events.txt  date,event,type,item,value,count
+      사이트 안 기록(js/feedback.js가 /e.txt?e=…로 보냄)
+      event=open  value=chatgpt|claude|gemini|perplexity  (AI에서 바로 열기)
+      event=fb    value=up|down|skip|q|generic|off|long   (써 본 뒤 피드백, q 등은 👎 이유)
+      type=b(버튼)|r(레시피), item=번호
 구글 시트 'BUTTON 방문 통계 DB' 가 IMPORTDATA 로 이 파일들을 읽고, 대시보드가 그 시트를 읽습니다.
 
 Nginx 기록은 14일만 남으므로, 지난 날짜 숫자는 상태 파일(~/.local/share/portalmaker-stats/daily.json)에
@@ -97,6 +102,30 @@ BOT_RE = re.compile(
     re.I,
 )
 ASSET_RE = re.compile(r"\.[A-Za-z0-9]{1,5}$")
+EVENT_OK = {
+    "open": {"chatgpt", "claude", "gemini", "perplexity"},
+    "fb": {"up", "down", "skip", "q", "generic", "off", "long"},
+}
+
+
+def parse_event(req):
+    """'/e.txt?e=fb&t=b&n=12&v=up&…' → ('fb', 'b', 12, 'up'), 모르는 값이면 None"""
+    if not req.startswith("/e.txt?"):
+        return None
+    q = {}
+    for part in req.split("?", 1)[1].split("&"):
+        k, _, v = part.partition("=")
+        q[k] = v
+    ev, typ, val = q.get("e", ""), q.get("t", ""), q.get("v", "")
+    if ev not in EVENT_OK or val not in EVENT_OK[ev] or typ not in ("b", "r"):
+        return None
+    try:
+        n = int(q.get("n", ""))
+    except ValueError:
+        return None
+    if not 1 <= n <= 999:
+        return None
+    return ev, typ, n, val
 
 
 def is_page(path):
@@ -143,6 +172,7 @@ def open_log(path):
 def scan(paths):
     days = {}  # date -> {"pageviews":n, ...}
     agents = {}  # (date, kind, agent) -> n
+    events = {}  # (date, event, type, item, value) -> n
 
     def bump(d, key, kind=None, agent=None):
         row = days.setdefault(d, {"pageviews": 0, "ai_cite": 0, "ai_ref": 0, "ai_crawl": 0})
@@ -178,22 +208,28 @@ def scan(paths):
                     continue
                 if not ua or ua == "-" or BOT_RE.search(ua):
                     continue
+                if method == "GET" and status in (200, 304):
+                    ev = parse_event(req)
+                    if ev:
+                        k = (d,) + ev
+                        events[k] = events.get(k, 0) + 1
+                        continue
                 if method != "GET" or status not in (200, 304) or not is_page(req):
                     continue
                 bump(d, "pageviews")
                 src = ref_source(referer, req)
                 if src:
                     bump(d, "ai_ref", "ref", src)
-    return days, agents
+    return days, agents, events
 
 
 def load_state():
     try:
         with open(STATE, encoding="utf-8") as f:
             data = json.load(f)
-        return data.get("days", {}), data.get("agents", {})
+        return data.get("days", {}), data.get("agents", {}), data.get("events", {})
     except (OSError, ValueError):
-        return {}, {}
+        return {}, {}, {}
 
 
 def write_atomic(path, text):
@@ -214,12 +250,12 @@ def main():
     if not readable:
         meta.append(("error", "cannot read nginx logs: " + LOG_GLOB))
 
-    days, agents = load_state()
+    days, agents, events = load_state()
     try:
-        new_days, new_agents = scan(readable)
+        new_days, new_agents, new_events = scan(readable)
     except Exception as e:  # 기록 한 파일이 깨져도 지난 숫자는 그대로 둠
         meta.append(("error", "scan failed: %s" % e))
-        new_days, new_agents = {}, {}
+        new_days, new_agents, new_events = {}, {}, {}
 
     for d, row in new_days.items():
         old = days.setdefault(d, {})
@@ -228,12 +264,15 @@ def main():
     for (d, kind, agent), v in new_agents.items():
         key = "%s|%s|%s" % (d, kind, agent)
         agents[key] = max(int(agents.get(key, 0)), v)
+    for (d, ev, typ, n, val), v in new_events.items():
+        key = "%s|%s|%s|%d|%s" % (d, ev, typ, n, val)
+        events[key] = max(int(events.get(key, 0)), v)
 
     if new_days:
         meta.append(("log_from", min(new_days)))
     meta.append(("first_day", min(days) if days else ""))
 
-    write_atomic(STATE, json.dumps({"days": days, "agents": agents}, ensure_ascii=False))
+    write_atomic(STATE, json.dumps({"days": days, "agents": agents, "events": events}, ensure_ascii=False))
 
     cols = ["pageviews", "ai_cite", "ai_ref", "ai_crawl"]
     lines = ["date," + ",".join(cols)]
@@ -246,6 +285,12 @@ def main():
         d, kind, agent = key.split("|", 2)
         lines.append("%s,%s,%s,%d" % (d, kind, agent.replace(",", " "), int(agents[key])))
     write_atomic(os.path.join(OUT_DIR, "agents.txt"), "\n".join(lines) + "\n")
+
+    lines = ["date,event,type,item,value,count"]
+    for key in sorted(events):
+        d, ev, typ, n, val = key.split("|")
+        lines.append("%s,%s,%s,%s,%s,%d" % (d, ev, typ, n, val, int(events[key])))
+    write_atomic(os.path.join(OUT_DIR, "events.txt"), "\n".join(lines) + "\n")
 
     write_atomic(
         os.path.join(OUT_DIR, "meta.txt"),

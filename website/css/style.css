@@ -912,3 +912,54 @@ html.sheet-open { overflow: hidden; scroll-snap-type: none; }
 .rn-ex-result p { margin: .15rem 0; }
 .rn-ex-result ul { margin: .1rem 0; padding-left: 1.1rem; }
 .rn-ex-result li { margin: .1rem 0; }
+
+/* ===== AI에서 바로 열기 (js/ai-open.js) ===== */
+.ai-open { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; }
+.ai-open-label { font-size: .82rem; font-weight: 600; color: var(--color-text-secondary); }
+.ai-open-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.ai-open-btn {
+  display: inline-flex; align-items: center; min-height: var(--size-element-md); padding: 0 var(--spacing-3);
+  border: 1px solid var(--color-border); border-radius: var(--radius-full); background: var(--color-background-surface);
+  color: var(--color-text-primary); font-size: .88rem; font-weight: 600; text-decoration: none;
+  transition: border-color var(--duration-fast), background-color var(--duration-fast);
+}
+.ai-open-btn:hover { border-color: var(--color-border-emphasized); }
+.ai-open-btn:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.ai-open.is-compact .ai-open-btn { min-height: var(--size-element-sm); font-size: .82rem; }
+.rn-actions .ai-open { width: 100%; }
+
+/* ===== 써 본 뒤 한 줄 피드백 (js/feedback.js) ===== */
+.fb-card {
+  position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 80;
+  width: min(440px, calc(100% - 24px)); padding: 14px 44px 14px 16px;
+  border: 1px solid var(--color-border); border-radius: var(--radius-container);
+  background: var(--color-background-popover); color: var(--color-text-primary); box-shadow: var(--shadow-med);
+  opacity: 0; transform: translate(-50%, 16px); transition: opacity var(--duration-fast), transform var(--duration-fast);
+}
+.fb-card.show { opacity: 1; transform: translate(-50%, 0); }
+.fb-q { margin: 0 0 10px; font-size: .92rem; font-weight: 600; line-height: 1.45; }
+.fb-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.fb-btn {
+  min-height: var(--size-element-md); padding: 0 var(--spacing-3); border: 1px solid var(--color-border); border-radius: var(--radius-full);
+  background: var(--color-background-surface); color: var(--color-text-primary); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer;
+}
+.fb-btn:hover { border-color: var(--color-border-emphasized); }
+.fb-btn:focus-visible, .fb-x:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.fb-reason { font-weight: 500; }
+.fb-x {
+  position: absolute; top: 6px; right: 6px; width: var(--size-element-md); height: var(--size-element-md);
+  display: grid; place-items: center; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-text-secondary); cursor: pointer;
+}
+.fb-x svg { width: 18px; height: 18px; }
+
+/* ===== 첫 화면 시즌 레시피 ===== */
+.hs-title { margin: 0 0 .2rem; font-size: .95rem; font-weight: 700; color: var(--color-text-accent); }
+.hs-sub { margin: 0 0 .6rem; font-size: .82rem; color: var(--color-text-supporting); }
+.hs-list { margin-bottom: 1.1rem; }
+.hs-continue { margin-bottom: 1rem; }
+.hs-popular { margin: 0 0 .6rem; color: var(--color-text-secondary); }
+@media (max-width: 600px) {
+  /* 휴대폰: 시즌 카드는 옆으로 넘겨 보게 해서 화면 높이를 아낌 */
+  .home-recipes.hs-list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; padding-bottom: 4px; }
+  .hs-list > li { flex: 0 0 78%; scroll-snap-align: start; }
+}

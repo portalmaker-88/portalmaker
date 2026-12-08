@@ -27,7 +27,7 @@
       copied: '프롬프트를 복사했어요',
       noPrompt: '아직 입력된 프롬프트가 없어요',
       copyFail: '복사하지 못했어요. 다시 눌러 주세요',
-      sub: '복사해서 AI에 붙여넣으면, AI가 먼저 몇 가지 묻고 업무 문서를 써 주는 프롬프트 90개와 레시피 160개',
+      sub: '복사해서 AI에 붙여넣으면, AI가 먼저 몇 가지 묻고 업무 문서를 써 주는 프롬프트 90개와 레시피 168개',
       makeTitle: '무엇을 만들까요?',
       chipReport: '보고서',
       chipPlan: '기획·제안서',
@@ -48,7 +48,7 @@
       hrKind: '레시피',
       hrTitle: '버튼 몇 개로 결과물 하나를 끝까지',
       hrLead: '레시피는 결과물 하나를 만드는 버튼 순서예요. 하나를 고르면 단계마다 복사할 프롬프트를 차례로 안내해요.',
-      hrAll: '레시피 160개 모두 보기'
+      hrAll: '레시피 168개 모두 보기'
     },
     en: {
       skip: 'Skip to content',
@@ -65,7 +65,7 @@
       copied: 'Prompt copied',
       noPrompt: 'No prompt entered yet',
       copyFail: 'Could not copy. Please try again',
-      sub: '90 AI prompts and 160 recipes. Paste one into any AI chat, answer its few questions, and get the work document.',
+      sub: '90 AI prompts and 168 recipes. Paste one into any AI chat, answer its few questions, and get the work document.',
       makeTitle: 'What do you want to make?',
       chipReport: 'Report',
       chipPlan: 'Plan & proposal',
@@ -86,7 +86,7 @@
       hrKind: 'RECIPES',
       hrTitle: 'A few buttons, one finished deliverable',
       hrLead: 'A recipe is the button order for one deliverable. Pick one and it walks you through the prompt to copy at each step.',
-      hrAll: 'See all 160 recipes'
+      hrAll: 'See all 168 recipes'
     }
   };
 
