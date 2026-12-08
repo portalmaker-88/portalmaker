@@ -413,6 +413,11 @@ html:has(.button-page) .google-auto-placed { scroll-snap-align: center; }
   color: var(--color-text-supporting); font-size: .75rem;
 }
 .site-footer p { margin: 0; }
+/* 휴대폰: 버튼 화면 폭이 좁아 저작권 줄이 두 줄이 되면 마지막 버튼들과 겹쳤음 → 버튼 아래에 이어서 놓음 */
+@media (max-width: 600px) {
+  .site-footer { position: static; height: auto; padding-top: 14px; padding-bottom: 4px; }
+  #page-3 { padding-bottom: 12px; }
+}
 
 
 /* ===== 언어 전환 (우측 상단 국기 버튼) ===== */
