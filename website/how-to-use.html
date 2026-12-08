@@ -31,7 +31,7 @@
   <link rel="icon" href="assets/favicon.svg?v=dev" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=dev">
   <link rel="stylesheet" href="css/style.css?v=dev">
-  <style>.howto-demo.ai-open { margin-top: .25rem; } .howto-list + .howto-note { margin-top: .9rem; } .howto-demo .ai-open-btn { pointer-events: none; }</style>
+  <style>.howto-demo.ai-open { margin-top: .25rem; } .howto-list + .howto-note { margin-top: .9rem; } .howto-list ol { margin: .4rem 0 .4rem; padding-left: 1.2rem; } .howto-list ol li + li { margin-top: .2rem; } .howto-demo .ai-open-btn { pointer-events: none; }</style>
   <!-- Google Analytics (방문자 통계) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-PKL37FCS8F"></script>
   <script>
@@ -125,7 +125,13 @@
           <ul class="howto-list">
             <li>레시피를 고르면 진행 창이 열려요. <strong>1단계 복사</strong>부터 차례로 눌러 같은 AI 대화에 이어서 붙여넣고, AI가 질문하면 답한 뒤 다음 단계로 넘어가세요. 어디까지 했는지 기억해 두니 나중에 <strong>이어서 하기</strong>로 돌아올 수 있어요.</li>
             <li><strong>답변</strong> 단계는 미리 적을 내용이 아니에요. 첫 번째 버튼을 붙여넣은 뒤 AI가 질문하면 답할 내용이에요. 다음 버튼부터는 이미 답한 질문을 다시 묻지 않아요.</li>
-            <li><strong>전체를 한 번에 복사</strong>를 누르면 모든 단계가 긴 프롬프트 하나로 복사돼요. AI가 한 단계씩 진행하고, "다음"이라고 하면 넘어가요.</li>
+            <li><strong>전체를 한 번에 복사</strong>를 누르면 모든 단계가 담긴 긴 프롬프트 하나가 복사되고, 맨 앞에 진행 규칙이 붙어요. 모든 답을 한꺼번에 미리 적는 방식이 아니에요. 진행 흐름은 한 단계씩 복사할 때와 같고, 버튼마다 새로 붙여넣는 수고만 없어져요.
+              <ol>
+                <li>붙여넣고 보내면 AI가 1단계에 필요한 질문부터 해요.</li>
+                <li>답하면 1단계 결과를 보여 주고 멈춰요.</li>
+                <li>"다음"이라고 쓰면 2단계로 넘어가요. 이미 답한 내용은 다시 묻지 않아요.</li>
+              </ol>
+              AI가 가끔 여러 단계를 한꺼번에 진행해 버릴 수도 있어요. 단계마다 꼼꼼히 다듬고 싶다면 한 단계씩 복사하는 편이 더 안정적이에요.</li>
             <li>단계마다 다른 인물의 시선을 고를 수 있어요. 예를 들어 초안은 신입 눈높이로, 검토는 깐깐한 팀장, 마무리는 바쁜 대표의 눈으로요. <strong>모든 단계에 같은 인물</strong>로 한 번에 정할 수도 있고, 전체 복사와 AI 열기에도 단계별 시선이 그대로 들어가요.</li>
             <li>일부 레시피에는 <strong>이렇게 나옵니다 (예시)</strong>가 있어서, 끝까지 하면 어떤 결과물이 나오는지 미리 볼 수 있어요. <strong>공유</strong>를 누르면 레시피 링크가 복사돼요.</li>
           </ul>
@@ -210,7 +216,13 @@
           <ul class="howto-list">
             <li>Pick a recipe to open its step-by-step panel. Tap <strong>Copy step 1</strong> and go in order, pasting each step into the same AI chat. Answer the AI's questions, then move on. Your progress is saved, so you can come back later with <strong>Continue</strong>.</li>
             <li>The <strong>Answer</strong> step is not something to type in advance. It is what you tell the AI when it asks, after you paste the first button. From the next button on, the AI skips questions you already answered.</li>
-            <li><strong>Copy all steps at once</strong> copies the whole recipe as one long prompt. The AI goes one step at a time and moves on when you say "next".</li>
+            <li><strong>Copy all steps at once</strong> copies the whole recipe as one long prompt, with the working rules at the top. You don't answer everything up front. It works the same way as copying step by step, minus pasting each button.
+              <ol>
+                <li>Paste and send it, and the AI asks the questions it needs for step 1.</li>
+                <li>Answer, and it shows the step 1 result and stops.</li>
+                <li>Type "next" to move to step 2. It won't ask again for what you already answered.</li>
+              </ol>
+              Now and then the AI may run through several steps at once. If you want to polish each step carefully, copying one step at a time is steadier.</li>
             <li>Each step can use a different person's eyes: draft for a new hire, review as a picky team lead, finish for a busy CEO. Use <strong>Same person for all steps</strong> to set them all at once. Copy-all and Open in AI keep each step's viewpoint.</li>
             <li>Some recipes include <strong>What you get (example)</strong>, so you can see the finished result before you start. Tap <strong>Share</strong> to copy a link to the recipe.</li>
           </ul>
