@@ -57,7 +57,7 @@
       hint: '고르면 복사·AI 열기에 이 시선이 붙어요',
       on: '「{name}」의 시선으로 바꿨어요',
       off: '기본 프롬프트로 돌아왔어요',
-      block: '[시선: {name}] 이번 작업은 "{name}"의 눈으로 해 주세요. {name}은(는) {lens}. 아래 질문은 늘리지 말고 그대로 하되, 답을 받은 뒤 쓰는 결과물은 이 사람이 읽고 바로 납득할 수 있게 써 주세요. 결과물 끝에는 {tail}을(를) 덧붙여 주세요.'
+      block: '[시선: {name}] 이번 작업은 "{name}"의 눈으로 해 주세요. 이 사람은 {lens}. 아래 질문은 늘리지 말고 그대로 하되, 답을 받은 뒤 쓰는 결과물은 이 사람이 읽고 바로 납득할 수 있게 써 주세요. 결과물 끝에는 {tail}을(를) 덧붙여 주세요.'
     },
     en: {
       label: 'Whose eyes?',
@@ -152,5 +152,97 @@
     return wrap;
   }
 
-  window.Personas = { list: LIST, current: current, set: set, apply: apply, block: block, name: name, find: find, row: row };
+  // ===== 레시피: 단계마다 다른 인물 =====
+  // localStorage 'recipe-personas' = { 레시피 번호: { 단계 순서(0부터): 인물 id } }
+  // 레시피 진행 창(js/finder.js)과 레시피 페이지(js/pages.js)가 같은 값을 씀
+  var RKEY = 'recipe-personas';
+  var STEP_TEXT = {
+    ko: { all: '모든 단계에 같은 인물', allNone: '모든 단계 시선 없음', mixed: '단계마다 다름', step: '{n}단계 시선', none: '시선 없음',
+          intro: '단계마다 다른 사람의 눈으로 볼 수 있어요. 예: 초안은 신입 눈높이로, 검토는 깐깐한 팀장, 마무리는 바쁜 대표.' },
+    en: { all: 'Same person for all steps', allNone: 'No viewpoint on any step', mixed: 'Differs by step', step: 'Step {n} viewpoint', none: 'No viewpoint',
+          intro: 'Each step can use a different person\'s eyes. For example: draft for a new hire, review as a picky team lead, finish for a busy CEO.' }
+  };
+  function rload() { try { return JSON.parse(localStorage.getItem(RKEY) || '{}') || {}; } catch (e) { return {}; } }
+  function rsave(m) { try { localStorage.setItem(RKEY, JSON.stringify(m)); } catch (e) {} }
+  function stepGet(no, i) { var m = rload(); var id = m[no] && m[no][i]; return find(id) ? id : ''; }
+  function stepSet(no, i, id) {
+    var m = rload();
+    m[no] = m[no] || {};
+    if (id) m[no][i] = id; else delete m[no][i];
+    if (!Object.keys(m[no]).length) delete m[no];
+    rsave(m);
+    document.dispatchEvent(new CustomEvent('recipe-persona:change', { detail: { no: no } }));
+  }
+  function stepAll(no, count, id) {
+    var m = rload();
+    if (id) { m[no] = {}; for (var i = 0; i < count; i++) m[no][i] = id; } else delete m[no];
+    rsave(m);
+    document.dispatchEvent(new CustomEvent('recipe-persona:change', { detail: { no: no } }));
+  }
+  function stepCount(no) { var m = rload(); return m[no] ? Object.keys(m[no]).length : 0; }
+  // 모든 단계가 같은 인물이면 그 id, 다 비었으면 '', 섞였으면 null
+  function stepCommon(no, count) {
+    var first = stepGet(no, 0);
+    for (var i = 1; i < count; i++) if (stepGet(no, i) !== first) return null;
+    return first;
+  }
+  function track(id, opts) {
+    if (window.gtag) gtag('event', 'persona_select', { persona: id || 'none', source: opts.source || '', item_number: opts.no || 0, step: opts.step == null ? 'all' : opts.step + 1 });
+    if (id && window.Feedback && opts.no) window.Feedback.log({ e: 'persona', t: 'r', n: opts.no, v: id });
+  }
+  function option(sel, value, label) { var o = document.createElement('option'); o.value = value; o.textContent = label; sel.appendChild(o); return o; }
+  // 단계 하나의 인물 고르기 (작은 선택 상자). opts: { no, step(0부터), source }
+  function stepSelect(opts) {
+    var st = STEP_TEXT[lang()];
+    var sel = document.createElement('select');
+    sel.className = 'step-persona';
+    sel.setAttribute('aria-label', fmt(st.step, { n: opts.step + 1 }));
+    option(sel, '', '👤 ' + st.none);
+    LIST.forEach(function (p) { option(sel, p.id, p.icon + ' ' + p[lang()].name); });
+    sel.value = stepGet(opts.no, opts.step);
+    sel.classList.toggle('is-set', !!sel.value);
+    sel.addEventListener('click', function (e) { e.stopPropagation(); });
+    sel.addEventListener('change', function () {
+      stepSet(opts.no, opts.step, sel.value);
+      sel.classList.toggle('is-set', !!sel.value);
+      track(sel.value, opts);
+    });
+    return sel;
+  }
+  // 레시피 위쪽: 설명 + "모든 단계에 같은 인물" 상자. opts: { no, count, source }
+  function stepAllRow(opts) {
+    var st = STEP_TEXT[lang()];
+    var wrap = document.createElement('div');
+    wrap.className = 'step-persona-all';
+    var p = document.createElement('p');
+    p.className = 'step-persona-intro';
+    p.textContent = st.intro;
+    wrap.appendChild(p);
+    var sel = document.createElement('select');
+    sel.className = 'step-persona step-persona-wide';
+    sel.setAttribute('aria-label', st.all);
+    function fill() {
+      sel.textContent = '';
+      var c = stepCommon(opts.no, opts.count);
+      if (c === null) option(sel, '__mixed', '🎭 ' + st.mixed);
+      option(sel, '', '👤 ' + st.all + ': ' + st.none);
+      LIST.forEach(function (x) { option(sel, x.id, x.icon + ' ' + st.all + ': ' + x[lang()].name); });
+      sel.value = c === null ? '__mixed' : c;
+      sel.classList.toggle('is-set', c !== '');
+    }
+    fill();
+    sel.addEventListener('change', function () {
+      if (sel.value === '__mixed') return;
+      stepAll(opts.no, opts.count, sel.value);
+      track(sel.value, opts);
+    });
+    document.addEventListener('recipe-persona:change', function (e) { if (e.detail && e.detail.no === opts.no && document.activeElement !== sel) fill(); });
+    wrap.appendChild(sel);
+    return wrap;
+  }
+
+  window.Personas = {
+    list: LIST, current: current, set: set, apply: apply, block: block, name: name, find: find, row: row,
+    stepGet: stepGet, stepSet: stepSet, stepAll: stepAll, stepCount: stepCount, stepSelect: stepSelect, stepAllRow: stepAllRow
+  };
 })();
