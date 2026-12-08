@@ -11,6 +11,8 @@
       event=fb    value=up|down|skip|q|generic|off|long   (써 본 뒤 피드백, q 등은 👎 이유)
       type=b(버튼)|r(레시피), item=번호
       event=req   type=직무 코드, item=0, value=결과물 종류 코드   (원하는 레시피 요청)
+      event=draw  type=b, item=첫 버튼, value=reveal|copy           (오늘의 버튼 뽑기)
+      event=persona type=b, item=버튼, value=인물 id               (인물 카드)
 구글 시트 'BUTTON 방문 통계 DB' 가 IMPORTDATA 로 이 파일들을 읽고, 대시보드가 그 시트를 읽습니다.
 
 Nginx 기록은 14일만 남으므로, 지난 날짜 숫자는 상태 파일(~/.local/share/portalmaker-stats/daily.json)에
@@ -107,6 +109,8 @@ EVENT_OK = {
     "open": {"chatgpt", "claude", "gemini", "perplexity"},
     "fb": {"up", "down", "skip", "q", "generic", "off", "long"},
     "req": {"report", "plan", "email", "slides", "content", "analysis", "sheet", "etc"},
+    "draw": {"reveal", "copy"},  # 오늘의 버튼 뽑기 (js/daily.js), item = 뽑힌 첫 버튼
+    "persona": {"boss", "kid", "investor", "customer", "rival", "newbie", "ceo", "legal"},  # 인물 카드 고름 (js/personas.js)
 }
 REQ_JOBS = {"biz", "mkt", "pm", "sales", "hr", "ops", "data", "office", "etc"}
 

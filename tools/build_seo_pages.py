@@ -333,6 +333,7 @@ def page(lang, path, title, desc, body, ld=(), og_type="article"):
   <script src="/js/flow-bg.js?v=dev"></script>
   <script src="/js/feedback.js?v=dev"></script>
   <script src="/js/ai-open.js?v=dev"></script>
+  <script src="/js/personas.js?v=dev"></script>
   <script src="/js/pages.js?v=dev"></script>
 </body>
 </html>

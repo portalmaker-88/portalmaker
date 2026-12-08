@@ -270,20 +270,27 @@
     copyBtn.type = 'button';
     copyBtn.disabled = !b.prompt;
     copyBtn.addEventListener('click', function () {
-      app.copyButton(n, 'preview').then(function (ok) {
+      var persona = window.Personas ? window.Personas.current() : '';
+      var done = persona ? copyPersona(n, persona, 'preview') : app.copyButton(n, 'preview');
+      done.then(function (ok) {
         if (!ok) return;
         copyBtn.textContent = tx.copied;
         copyBtn.classList.add('is-done');
         remember('b', n, b.name);
       });
     });
+    // 인물 카드: 고르면 복사·AI 열기에 그 사람의 시선이 붙음 (js/personas.js)
+    if (window.Personas && b.prompt) body.appendChild(window.Personas.row({
+      source: 'preview', n: n,
+      onChange: function () { copyBtn.textContent = tx.copy; copyBtn.classList.remove('is-done'); }
+    }));
     actions.appendChild(copyBtn);
     var detail = el('a', 'pv-detail', tx.detail);
     detail.href = (lang() === 'ko' ? '/ko' : '') + '/prompts/' + n + '/';
     actions.appendChild(detail);
     body.appendChild(actions);
     if (window.AIOpen) body.appendChild(window.AIOpen.row({
-      getText: function () { var x = app.getButton(n); return x && x.prompt; },
+      getText: function () { var x = app.getButton(n); return x && withPersona(x.prompt); },
       item: { t: 'b', n: n, name: b.name },
       source: 'preview'
     }));
@@ -327,6 +334,18 @@
       });
       body.appendChild(nl);
     }
+  }
+
+  // 인물 카드를 고른 상태면 프롬프트 앞에 그 사람의 시선 단락을 붙임
+  function withPersona(text) { return text && window.Personas ? window.Personas.apply(text) : text; }
+  function copyPersona(n, persona, source) {
+    var x = app.getButton(n);
+    if (!x || !x.prompt) return Promise.resolve(false);
+    return app.copyText(window.Personas.apply(x.prompt, persona)).then(function (ok) {
+      if (ok) app.toast(t().copied);
+      if (ok) track('button_copy', { button_number: n, source: source, persona: persona });
+      return ok;
+    });
   }
 
   // 레시피에서 n번 바로 뒤에 온 버튼을 세어 많은 순으로 3개 (같으면 번호 순)
@@ -904,5 +923,5 @@
   document.addEventListener('buttons:loaded', refresh);
   document.addEventListener('recipes:loaded', refresh);
 
-  window.Finder = { preview: openPreview, search: openSearch, recipe: openRunner };
+  window.Finder = { preview: openPreview, search: openSearch, recipe: openRunner, nextButtons: nextButtons, sheet: makeSheet };
 })();

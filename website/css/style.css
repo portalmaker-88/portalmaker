@@ -1000,3 +1000,109 @@ html.sheet-open { overflow: hidden; scroll-snap-type: none; }
 .recipes-home-more .recipes-home-all { margin-top: 0; }
 .recipes-home-link { padding: 0; border: 0; background: none; color: var(--color-text-secondary); font: inherit; font-size: .88rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .recipes-home-link:hover { color: var(--color-text-primary); }
+
+/* ===== 인물 카드 (js/personas.js): 같은 버튼을 다른 사람의 눈으로 ===== */
+.persona { margin-top: 1.1rem; }
+.persona-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 8px; }
+.persona-label { font-size: .88rem; font-weight: var(--font-weight-bold); color: var(--color-text-primary); }
+.persona-hint { font-size: var(--font-size-xs); color: var(--color-text-supporting); }
+.persona-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.persona-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: var(--size-element-md); padding: 0 .75rem;
+  border: 1px solid var(--color-border); border-radius: var(--radius-full);
+  background: var(--color-neutral); color: var(--color-text-secondary);
+  font: inherit; font-size: .84rem; font-weight: var(--font-weight-semibold); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-fast), border-color var(--duration-fast), color var(--duration-fast);
+}
+.persona-chip:hover { border-color: var(--color-border-emphasized); color: var(--color-text-primary); }
+.persona-chip:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.persona-chip[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-accent-muted); color: var(--color-text-primary); }
+.persona-icon { font-size: 1rem; line-height: 1; }
+.persona.is-compact .persona-chip { min-height: var(--size-element-sm); font-size: .8rem; }
+@media (max-width: 600px) {
+  /* 휴대폰: 한 줄로 옆으로 밀어서 보기 */
+  .persona-list { flex-wrap: nowrap; overflow-x: auto; margin: 0 -1rem; padding: 2px 1rem 6px; scrollbar-width: none; }
+  .persona-list::-webkit-scrollbar { display: none; }
+  .persona-chip { flex: none; }
+}
+
+/* ===== 오늘의 버튼 뽑기 (js/daily.js) ===== */
+.daily-home { padding: clamp(28px, 6vh, 64px) 0 clamp(8px, 2vh, 24px); }
+.daily-inner { width: min(100%, 980px); max-width: var(--rail-content-w, none); }
+.daily-home .page-label { justify-content: flex-start; }
+.daily-title { font-size: clamp(1.3rem, 4.2vw, 2rem); margin: 0 0 .5rem; text-wrap: balance; }
+.daily-lead { color: var(--color-text-secondary); max-width: 46ch; margin: 0 0 1.1rem; font-size: clamp(.9rem, 2.2vw, 1rem); }
+.daily-cards { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; perspective: 900px; }
+.daily-cards > li { min-width: 0; }
+.dd-card {
+  display: block; width: 100%; height: clamp(112px, 16vh, 140px); padding: 0;
+  border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+button.dd-card { cursor: pointer; }
+.dd-inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .6s var(--ease-standard); }
+.dd-back, .dd-front {
+  position: absolute; inset: 0; display: flex; flex-direction: column; border-radius: var(--radius-container);
+  -webkit-backface-visibility: hidden; backface-visibility: hidden; overflow: hidden;
+}
+/* 뒷면: 버튼 키캡 면 + 물음표 */
+.dd-back {
+  align-items: center; justify-content: center; gap: 4px;
+  background: linear-gradient(180deg, #24231f, #151513);
+  box-shadow: inset 0 1px 0 rgba(236, 230, 218, .10), inset 0 0 0 1px rgba(236, 230, 218, .07), 0 2px 0 #050505, 0 3px 8px rgba(0, 0, 0, .45);
+}
+.dd-q { font-size: 2rem; font-weight: 800; line-height: 1; color: var(--color-text-brand); }
+.dd-brand { font-family: var(--font-family-code); font-size: .68rem; letter-spacing: .2em; color: var(--color-text-supporting); }
+.dd-persona .dd-q { font-size: 1.6rem; }
+/* 앞면: 뽑힌 버튼 */
+.dd-front {
+  transform: rotateY(180deg); justify-content: flex-start; gap: 2px; padding: .75rem .85rem;
+  border: 1px solid var(--color-border); background: var(--color-background-card); box-shadow: var(--shadow-low);
+  transition: border-color var(--duration-fast), background-color var(--duration-fast);
+}
+button.dd-card:hover .dd-front { border-color: var(--color-border-emphasized); background: var(--color-background-surface); }
+button.dd-card:focus-visible { outline: none; }
+button.dd-card:focus-visible .dd-front { outline: var(--focus-ring); outline-offset: 2px; }
+.dd-step { font-size: var(--font-size-xs); color: var(--color-text-supporting); }
+.dd-num { font-family: var(--font-family-code); font-size: .8rem; color: var(--color-text-brand); margin-top: auto; }
+.dd-name { font-weight: var(--font-weight-bold); line-height: 1.3; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.dd-icon { font-size: 1.7rem; line-height: 1; margin-top: auto; }
+.dd-persona .dd-front { border-color: var(--color-accent); background: var(--color-accent-muted); }
+.dd-persona.is-off .dd-front { border-color: var(--color-border); background: var(--color-background-card); opacity: .5; }
+.daily-cards.is-revealed .dd-inner { transform: rotateY(180deg); }
+.daily-cards.is-animating .dd-inner { animation: dd-flip .7s var(--ease-standard) both; animation-delay: calc(var(--i) * 220ms + 80ms); }
+@keyframes dd-flip {
+  0% { transform: rotateY(0) translateY(0); }
+  40% { transform: rotateY(90deg) translateY(-8px); }
+  100% { transform: rotateY(180deg) translateY(0); }
+}
+/* 아직 안 뽑았을 때: 카드가 살짝 들썩이며 기다림 */
+.daily-cards:not(.is-revealed) .dd-inner { animation: dd-wait 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * 160ms); }
+@keyframes dd-wait { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-4px); } }
+.daily-draw { flex: none; width: 100%; max-width: 360px; }
+.daily-draw:disabled { opacity: .7; }
+.daily-streak, .daily-note { margin: .7rem 0 0; font-size: .82rem; color: var(--color-text-supporting); }
+.daily-fortune { margin: 0 0 .9rem; font-size: .95rem; color: var(--color-text-accent); font-weight: var(--font-weight-semibold); }
+.daily-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.daily-actions .pv-copy { flex: 0 1 320px; }
+.daily-lens {
+  min-height: var(--size-element-lg); padding: 0 var(--spacing-4);
+  border: 1px solid var(--color-border); border-radius: var(--radius-element); background: var(--color-neutral); color: var(--color-text-secondary);
+  font: inherit; font-size: .88rem; font-weight: var(--font-weight-semibold); cursor: pointer;
+}
+.daily-lens[aria-pressed="true"] { border-color: var(--color-accent); color: var(--color-text-primary); }
+.daily-lens:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .daily-cards { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .dd-card { height: 104px; }
+  .dd-front { padding: .6rem .7rem; }
+  .dd-name { font-size: .92rem; }
+  .daily-actions .pv-copy { flex: 1 1 100%; }
+  .daily-lens { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-inner { transition: none; }
+  .daily-cards.is-animating .dd-inner, .daily-cards:not(.is-revealed) .dd-inner { animation: none; }
+}
