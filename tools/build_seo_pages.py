@@ -189,13 +189,31 @@ T = {
         "skip": "Skip to content", "examples": "Example results",
     },
     "ko": {
-        "home": "홈", "prompts": "전체 프롬프트", "recipes": "전체 레시피", "howto": "사용 방법",
+        "home": "버튼 홈", "prompts": "전체 프롬프트", "recipes": "전체 레시피", "howto": "사용 방법",
         "copy": "프롬프트 복사", "copyN": "버튼 {n} 복사", "copied": "프롬프트를 복사했어요",
         "copyFail": "복사하지 못했어요. 다시 눌러 주세요", "see": "프롬프트 보기",
         "button": "버튼", "recipe": "레시피", "langLabel": "언어 선택",
         "skip": "본문으로 건너뛰기", "examples": "예시 결과",
     },
 }
+
+
+# 사이트 이름: 영어 BUTTON, 한국어 '버튼'. 구글 사이트 이름/브랜드 검색용
+BRAND = {"en": "BUTTON", "ko": "버튼 BUTTON"}
+SITE_NAMES = ["버튼", "버튼 BUTTON", "BUTTON 버튼", "버튼 프롬프트", "BUTTON PORTALMAKER", "button.backtohome.kr"]
+
+
+def site_ld():
+    """첫 화면(/, /ko/)에 넣는 WebSite + Organization 구조화 데이터"""
+    return [
+        {"@context": "https://schema.org", "@type": "WebSite", "@id": SITE + "/#website",
+         "name": "BUTTON", "alternateName": SITE_NAMES, "url": SITE + "/", "inLanguage": ["ko", "en"],
+         "description": "복사해서 바로 쓰는 AI 프롬프트 버튼 90개와 레시피 168개. 90 free copy-paste AI prompts and 168 prompt recipes for work.",
+         "publisher": {"@id": SITE + "/#org"}},
+        {"@context": "https://schema.org", "@type": "Organization", "@id": SITE + "/#org",
+         "name": "BUTTON", "alternateName": ["버튼", "버튼 BUTTON", "PORTALMAKER"], "url": SITE + "/",
+         "logo": SITE + "/assets/apple-touch-icon.png", "slogan": "생각은 버튼이 할게요. 당신은 누르기만 하세요."},
+    ]
 
 
 def url(lang, path):
@@ -223,6 +241,9 @@ def breadcrumbs(lang, items):
 
 def page(lang, path, title, desc, body, ld=(), og_type="article"):
     t = T[lang]
+    # 한국어 페이지 제목 끝은 "· 버튼 BUTTON" (구글에서 '버튼'으로 찾을 때 브랜드로 묶이도록)
+    if lang == "ko" and title.endswith(" · BUTTON"):
+        title = title[: -len(" · BUTTON")] + " · 버튼 BUTTON"
     o = other(lang)
     canon = SITE + url(lang, path)
     alt_en = SITE + url("en", path)
@@ -248,7 +269,7 @@ def page(lang, path, title, desc, body, ld=(), og_type="article"):
   <link rel="alternate" hreflang="ko" href="{alt_ko}">
   <link rel="alternate" hreflang="x-default" href="{alt_en}">
   <meta name="application-name" content="BUTTON">
-  <meta property="og:site_name" content="BUTTON">
+  <meta property="og:site_name" content="{BRAND[lang]}">
   <meta property="og:title" content="{e(title)}">
   <meta property="og:description" content="{e(desc)}">
   <meta property="og:type" content="{og_type}">
@@ -298,13 +319,13 @@ def page(lang, path, title, desc, body, ld=(), og_type="article"):
 {body}
     <footer class="site-footer howto-footer">
       <nav class="seo-footer-nav">
-        <a href="/">{t['home']}</a>
+        <a href="{url(lang, '')}">{t['home']}</a>
         <a href="{url(lang, 'prompts/')}">{t['prompts']}</a>
         <a href="{url(lang, 'recipes/')}">{t['recipes']}</a>
         <a href="{url(lang, 'examples/')}">{t['examples']}</a>
         <a href="/how-to-use.html">{t['howto']}</a>
       </nav>
-      <p>&copy; <span id="year"></span> BUTTON. All rights reserved.</p>
+      <p>&copy; <span id="year"></span> {BRAND[lang]}. All rights reserved.</p>
     </footer>
   </main>
 
@@ -361,7 +382,7 @@ def prompt_page(b, lang):
         prev_l, next_l = "Previous button", "Next button"
         h_next, next_note = "Often pressed next", "Came right after this button in {c} recipes"
     path = f"prompts/{n}/"
-    crumbs = [(t["home"], "/"), (t["prompts"], url(lang, "prompts/")), (f"{n}. {name}", url(lang, path))]
+    crumbs = [(t["home"], url(lang, "")), (t["prompts"], url(lang, "prompts/")), (f"{n}. {name}", url(lang, path))]
     q_html = "".join(f"<li>{e(q)}</li>" for q in d["questions"])
     rec_items = []
     for rn in b["recipes"]:
@@ -461,7 +482,7 @@ def recipe_page(r, lang):
     if len(desc) > 300:
         desc = desc[:297] + "…"
     path = f"recipes/{n}/"
-    crumbs = [(t["home"], "/"), (t["recipes"], url(lang, "recipes/")), (f"{t['recipe']} {n}", url(lang, path))]
+    crumbs = [(t["home"], url(lang, "")), (t["recipes"], url(lang, "recipes/")), (f"{t['recipe']} {n}", url(lang, path))]
     steps_html = []
     for i, s in enumerate(d["steps"]):
         b = buttons[s["n"]]
@@ -550,7 +571,7 @@ def prompts_index(lang):
         h1 = "90 copy-paste AI prompts for work"
         lead = "No blanks to fill in. Copy a prompt, paste it into your AI chat, and the AI asks you what it needs."
     path = "prompts/"
-    crumbs = [(t["home"], "/"), (t["prompts"], url(lang, path))]
+    crumbs = [(t["home"], url(lang, "")), (t["prompts"], url(lang, path))]
     secs = []
     for a, z, gko, gen in GROUPS:
         items = "".join(
@@ -586,7 +607,7 @@ def recipes_index(lang):
         h1 = f"{len(recipes)} AI prompt recipes"
         lead = "Each recipe is a sequence of buttons that builds one finished deliverable. Copy them in order into the same AI chat."
     path = "recipes/"
-    crumbs = [(t["home"], "/"), (t["recipes"], url(lang, path))]
+    crumbs = [(t["home"], url(lang, "")), (t["recipes"], url(lang, path))]
     secs = []
     for cko, cen in CATS:
         cat = cko if lang == "ko" else cen
@@ -632,7 +653,7 @@ def examples_index(lang):
         ask_h, res_h, more_l, start_l, steps_l = "Answer to the AI's first question", "Result", "See the full result", "Make this with the recipe", "steps"
         note = "Every example uses a fictional company and numbers. Your results will depend on your chat."
     path = "examples/"
-    crumbs = [(t["home"], "/"), (t["examples"], url(lang, path))]
+    crumbs = [(t["home"], url(lang, "")), (t["examples"], url(lang, path))]
     cards = []
     for n in sorted(EXAMPLES):
         ex = EXAMPLES[n].get(lang)
@@ -666,6 +687,46 @@ def examples_index(lang):
     write(url(lang, path).lstrip("/") + "index.html", page(lang, path, title, desc, body, ld, og_type="website"))
 
 
+# ---------- 한국어 첫 화면 (/ko/): '버튼' 브랜드 검색용 ----------
+def ko_home():
+    lang, t = "ko", T["ko"]
+    title = "버튼 BUTTON - 복사해서 바로 쓰는 AI 프롬프트 버튼 90개·레시피 168개"
+    desc = ("버튼(BUTTON)은 누르기만 하면 되는 무료 AI 프롬프트 버튼 모음이에요. 보고서, 기획서, 업무 메일, 발표자료를 "
+            "ChatGPT·Claude·Gemini에서 만드는 프롬프트 버튼 90개와 레시피 168개. 생각은 버튼이 할게요.")
+    secs = []
+    for a, z, gko, _ in GROUPS:
+        items = "".join(
+            f'<li><a href="{url(lang, f"prompts/{i}/")}"><span class="seo-num">{i:02d}</span> {e(buttons[i][lang]["name"])}</a></li>'
+            for i in range(a, z + 1)
+        )
+        secs.append(f'<section class="seo-block"><h2>버튼 {a:02d}–{z:02d} · {gko}</h2><ul class="seo-list">{items}</ul></section>')
+    top = [n for n in (86, 91, 90, 92, 48, 67) if n in recipes]
+    rec = "".join(
+        f'<li><a href="{url(lang, f"recipes/{n}/")}"><span class="seo-num">{n}</span> {e(recipes[n][lang]["name"])}</a></li>' for n in top
+    )
+    body = f"""    <article class="container howto-inner seo-page">
+      <p class="eyebrow">BUTTON · 버튼</p>
+      <h1>버튼: 누르기만 하면 되는 AI 프롬프트</h1>
+      <p class="howto-lead">생각은 버튼이 할게요. 당신은 누르기만 하세요. 버튼(BUTTON)은 업무에 바로 쓰는 AI 프롬프트 버튼 {len(buttons)}개와, 버튼을 순서대로 이어 결과물 하나를 만드는 레시피 {len(recipes)}개를 모아 둔 무료 사이트예요.</p>
+      <p class="ex-actions"><a class="btn btn-primary" href="/" data-set-lang="ko">버튼 누르러 가기</a> <a class="btn" href="{url(lang, 'recipes/')}">레시피 {len(recipes)}개 보기</a> <a class="btn" href="{url(lang, 'examples/')}">결과 예시 보기</a></p>
+      <section class="seo-block"><h2>버튼은 이렇게 써요</h2>
+        <ol class="seo-list">
+          <li>만들고 싶은 결과물에 맞는 버튼이나 레시피를 고르세요.</li>
+          <li>버튼을 누르면 프롬프트가 복사돼요. ChatGPT, Claude, Gemini 대화창에 붙여넣으세요.</li>
+          <li>AI가 필요한 걸 먼저 물어봐요. 답만 하면 보고서·메일·발표자료가 나와요.</li>
+        </ol>
+      </section>
+      <section class="seo-block"><h2>많이 쓰는 버튼 레시피</h2><ul class="seo-list">{rec}</ul></section>
+      {''.join(secs)}
+    </article>
+"""
+    ld = site_ld() + [{
+        "@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc,
+        "inLanguage": "ko", "url": SITE + "/ko/", "isPartOf": {"@id": SITE + "/#website"},
+    }]
+    write("ko/index.html", page(lang, "", title, desc, body, ld, og_type="website"))
+
+
 # ---------- 사이트맵 ----------
 def sitemap():
     def pair(path, prio):
@@ -681,11 +742,7 @@ def sitemap():
   </url>""")
         return out
 
-    urls = [f"""  <url>
-    <loc>{SITE}/</loc>
-    <lastmod>{TODAY}</lastmod>
-    <priority>1.0</priority>
-  </url>""", f"""  <url>
+    urls = pair("", "1.0") + [f"""  <url>
     <loc>{SITE}/how-to-use.html</loc>
     <lastmod>{TODAY}</lastmod>
     <priority>0.6</priority>
@@ -729,6 +786,7 @@ if __name__ == "__main__":
         prompts_index(lang)
         recipes_index(lang)
         examples_index(lang)
+    ko_home()
     count = sitemap()
     update_home_tiles()
     write_examples_js()

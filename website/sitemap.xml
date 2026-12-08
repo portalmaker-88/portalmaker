@@ -4,6 +4,17 @@
     <loc>https://button.backtohome.kr/</loc>
     <lastmod>2026-12-08</lastmod>
     <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://button.backtohome.kr/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://button.backtohome.kr/ko/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://button.backtohome.kr/"/>
+  </url>
+  <url>
+    <loc>https://button.backtohome.kr/ko/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://button.backtohome.kr/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://button.backtohome.kr/ko/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://button.backtohome.kr/"/>
   </url>
   <url>
     <loc>https://button.backtohome.kr/how-to-use.html</loc>
