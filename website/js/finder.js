@@ -837,8 +837,10 @@
     return shown;
   }
   function renderHomeRecipes() {
-    var exLink = document.getElementById('home-examples');
-    if (exLink) exLink.href = (lang() === 'ko' ? '/ko' : '') + '/examples/';
+    ['home-examples', 'examples-open'].forEach(function (id) {
+      var exLink = document.getElementById(id);
+      if (exLink) exLink.href = (lang() === 'ko' ? '/ko' : '') + '/examples/';
+    });
     var box = document.getElementById('home-recipes');
     if (!box || !window.RecipePanel) return;
     var tx = t();
