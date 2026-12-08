@@ -43,6 +43,22 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://button.backtohome.kr/recipes/"/>
   </url>
   <url>
+    <loc>https://button.backtohome.kr/examples/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://button.backtohome.kr/examples/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://button.backtohome.kr/ko/examples/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://button.backtohome.kr/examples/"/>
+  </url>
+  <url>
+    <loc>https://button.backtohome.kr/ko/examples/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://button.backtohome.kr/examples/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://button.backtohome.kr/ko/examples/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://button.backtohome.kr/examples/"/>
+  </url>
+  <url>
     <loc>https://button.backtohome.kr/prompts/1/</loc>
     <lastmod>2026-12-08</lastmod>
     <priority>0.7</priority>

@@ -10,6 +10,7 @@ website/ 안에 저장합니다. 검색엔진은 자바스크립트로 불러오
   website/recipes/N/index.html      영어 레시피 페이지   → /recipes/N/
   website/ko/recipes/N/index.html   한국어 레시피 페이지 → /ko/recipes/N/
   website/prompts/, website/recipes/ (+ /ko/)  목록 페이지
+  website/examples/ (+ /ko/)        예시 결과 모음 페이지
   website/sitemap.xml               모든 주소 + 언어 짝(hreflang)
   website/index.html                첫 화면 버튼 90개에 실제 이름과 버튼 페이지 링크를 넣음
 
@@ -157,6 +158,16 @@ for row in RECIPE_ROWS:
         if n not in buttons[s["n"]]["recipes"]:
             buttons[s["n"]]["recipes"].append(n)
 
+# 버튼 n 바로 뒤에 온 버튼을 레시피에서 세어 많은 순 3개 (같으면 번호 순). 첫 화면 미리보기(js/finder.js)와 같은 규칙
+NEXT = {}
+for _r in recipes.values():
+    _ns = [s["n"] for s in _r["en"]["steps"]]
+    for _a, _b in zip(_ns, _ns[1:]):
+        if _a != _b:
+            NEXT.setdefault(_a, {}).setdefault(_b, 0)
+            NEXT[_a][_b] += 1
+NEXT = {a: sorted(c.items(), key=lambda x: (-x[1], x[0]))[:3] for a, c in NEXT.items()}
+
 CATS = []  # (ko, en) 처음 나온 순서
 for r in recipes.values():
     c = (r["ko"]["cat"], r["en"]["cat"])
@@ -175,14 +186,14 @@ T = {
         "copy": "Copy prompt", "copyN": "Copy button {n}", "copied": "Prompt copied",
         "copyFail": "Could not copy. Please try again", "see": "See the prompt",
         "button": "Button", "recipe": "Recipe", "langLabel": "Choose language",
-        "skip": "Skip to content",
+        "skip": "Skip to content", "examples": "Example results",
     },
     "ko": {
         "home": "홈", "prompts": "전체 프롬프트", "recipes": "전체 레시피", "howto": "사용 방법",
         "copy": "프롬프트 복사", "copyN": "버튼 {n} 복사", "copied": "프롬프트를 복사했어요",
         "copyFail": "복사하지 못했어요. 다시 눌러 주세요", "see": "프롬프트 보기",
         "button": "버튼", "recipe": "레시피", "langLabel": "언어 선택",
-        "skip": "본문으로 건너뛰기",
+        "skip": "본문으로 건너뛰기", "examples": "예시 결과",
     },
 }
 
@@ -290,6 +301,7 @@ def page(lang, path, title, desc, body, ld=(), og_type="article"):
         <a href="/">{t['home']}</a>
         <a href="{url(lang, 'prompts/')}">{t['prompts']}</a>
         <a href="{url(lang, 'recipes/')}">{t['recipes']}</a>
+        <a href="{url(lang, 'examples/')}">{t['examples']}</a>
         <a href="/how-to-use.html">{t['howto']}</a>
       </nav>
       <p>&copy; <span id="year"></span> BUTTON. All rights reserved.</p>
@@ -337,6 +349,7 @@ def prompt_page(b, lang):
         h_q, h_out, h_prompt, h_rec = "AI가 먼저 물어볼 것", "받게 되는 결과", "프롬프트 전문", "이 버튼을 쓰는 레시피"
         rec_note = "여러 버튼을 순서대로 이어 쓰면 보고서·발표자료 같은 완성된 결과물을 만들 수 있어요."
         prev_l, next_l = "이전 버튼", "다음 버튼"
+        h_next, next_note = "이 다음에 많이 누르는 버튼", "레시피 {c}개에서 이 버튼 바로 뒤에 왔어요"
     else:
         title = f"{name} AI Prompt (Copy & Paste) · BUTTON"
         desc = f"{d['intro']} Free copy-paste AI prompt for ChatGPT, Claude and Gemini. No blanks to fill in: the AI asks you what it needs."
@@ -346,6 +359,7 @@ def prompt_page(b, lang):
         h_q, h_out, h_prompt, h_rec = "What the AI will ask you", "What you get", "Full prompt", "Recipes that use this button"
         rec_note = "Chain several buttons in order to build finished work like reports and pitch decks."
         prev_l, next_l = "Previous button", "Next button"
+        h_next, next_note = "Often pressed next", "Came right after this button in {c} recipes"
     path = f"prompts/{n}/"
     crumbs = [(t["home"], "/"), (t["prompts"], url(lang, "prompts/")), (f"{n}. {name}", url(lang, path))]
     q_html = "".join(f"<li>{e(q)}</li>" for q in d["questions"])
@@ -360,6 +374,17 @@ def prompt_page(b, lang):
         <h2>{h_rec}</h2>
         <p class="howto-note">{rec_note}</p>
         <ul class="seo-list">{''.join(rec_items)}</ul>
+      </section>"""
+    next_html = ""
+    if NEXT.get(n):
+        items = "".join(
+            f'<li><a href="{url(lang, f"prompts/{m}/")}"><span class="seo-num">{m:02d}</span> {e(buttons[m][lang]["name"])}'
+            f'<small>{next_note.format(c=c)}</small></a></li>'
+            for m, c in NEXT[n])
+        next_html = f"""
+      <section class="seo-block">
+        <h2>{h_next}</h2>
+        <ul class="seo-list seo-cards">{items}</ul>
       </section>"""
     pager = []
     if n > 1:
@@ -388,7 +413,7 @@ def prompt_page(b, lang):
         <h2>{h_prompt}</h2>
         <pre class="prompt-text" id="p-{n}">{e(d['prompt'])}</pre>
         <div class="seo-copy-row"><button type="button" class="btn btn-ghost copy-btn" data-copy="p-{n}" data-n="{n}" data-source="prompt_page">{t['copy']}</button></div>
-      </section>{rec_html}
+      </section>{next_html}{rec_html}
       <nav class="seo-pager">{''.join(pager)}</nav>
     </article>
 """
@@ -588,6 +613,59 @@ def recipes_index(lang):
     write(url(lang, path).lstrip("/") + "index.html", page(lang, path, title, desc, body, ld, og_type="website"))
 
 
+# ---------- 예시 결과 모음 ----------
+def examples_index(lang):
+    t = T[lang]
+    k = len(EXAMPLES)
+    if lang == "ko":
+        title = f"AI 프롬프트 레시피 결과 예시 {k}개: 보고서·메일·발표자료 · BUTTON"
+        desc = f"버튼 몇 개를 차례로 붙여넣으면 실제로 어떤 결과물이 나오는지 예시 {k}개로 보여 드려요. 보고서, 회의록, 업무 메일, 제안서, 카드뉴스까지."
+        h1 = f"이렇게 나옵니다: 결과 예시 {k}개"
+        lead = "레시피대로 AI에 붙여넣었을 때 나오는 결과물을 가상의 회사로 만들어 봤어요. 마음에 드는 결과가 있으면 그 레시피로 바로 시작하세요."
+        ask_h, res_h, more_l, start_l, steps_l = "AI 첫 질문에 이렇게 답했어요", "결과물", "전체 결과 보기", "이 레시피로 만들기", "단계"
+        note = "모든 예시는 가상의 회사와 숫자로 만들었어요. 실제 결과는 대화에 따라 달라요."
+    else:
+        title = f"{k} Example Results from AI Prompt Recipes: Reports, Emails, Decks · BUTTON"
+        desc = f"See what you actually get after pasting a few buttons in order: {k} examples including reports, meeting minutes, emails, proposals and social posts."
+        h1 = f"What you get: {k} example results"
+        lead = "Results made by following each recipe with a fictional company. Find one you like and start that recipe right away."
+        ask_h, res_h, more_l, start_l, steps_l = "Answer to the AI's first question", "Result", "See the full result", "Make this with the recipe", "steps"
+        note = "Every example uses a fictional company and numbers. Your results will depend on your chat."
+    path = "examples/"
+    crumbs = [(t["home"], "/"), (t["examples"], url(lang, path))]
+    cards = []
+    for n in sorted(EXAMPLES):
+        ex = EXAMPLES[n].get(lang)
+        r = recipes.get(n)
+        if not ex or not r:
+            continue
+        d = r[lang]
+        flow = " → ".join(buttons[s["n"]][lang]["name"] for s in d["steps"])
+        cards.append(f"""
+      <section class="seo-block seo-example ex-card" id="ex-{n}">
+        <p class="eyebrow">{t['recipe'].upper()} {n} · {e(d['cat'])}</p>
+        <h2><a href="{url(lang, f"recipes/{n}/")}">{e(d['name'])}</a></h2>
+        <p class="ex-flow">{e(flow)} · {len(d['steps'])} {steps_l}</p>
+        <div class="ex-ask"><h3>{ask_h}</h3><p>{e(ex['ask'])}</p></div>
+        <details class="ex-more"><summary>{more_l}</summary><div class="ex-result"><h3>{res_h}</h3>{example_html(ex['result'])}</div></details>
+        <p class="ex-actions"><a class="btn btn-primary" href="{url(lang, f"recipes/{n}/")}">{start_l}</a></p>
+      </section>""")
+    body = f"""    <article class="container howto-inner seo-page">
+      {crumbs_html(crumbs)}
+      <p class="eyebrow">BUTTON EXAMPLES</p>
+      <h1>{e(h1)}</h1>
+      <p class="howto-lead">{lead}</p>
+      <p class="seo-how">{note}</p>
+      {''.join(cards)}
+    </article>
+"""
+    ld = [breadcrumbs(lang, crumbs), {
+        "@context": "https://schema.org", "@type": "CollectionPage", "name": h1, "description": desc,
+        "inLanguage": lang, "url": SITE + url(lang, path),
+    }]
+    write(url(lang, path).lstrip("/") + "index.html", page(lang, path, title, desc, body, ld, og_type="website"))
+
+
 # ---------- 사이트맵 ----------
 def sitemap():
     def pair(path, prio):
@@ -612,7 +690,7 @@ def sitemap():
     <lastmod>{TODAY}</lastmod>
     <priority>0.6</priority>
   </url>"""]
-    urls += pair("prompts/", "0.9") + pair("recipes/", "0.9")
+    urls += pair("prompts/", "0.9") + pair("recipes/", "0.9") + pair("examples/", "0.8")
     for n in buttons:
         urls += pair(f"prompts/{n}/", "0.7")
     for n in recipes:
@@ -641,7 +719,7 @@ def update_home_tiles():
 
 
 if __name__ == "__main__":
-    for d in ("prompts", "recipes", "ko"):
+    for d in ("prompts", "recipes", "examples", "ko"):
         shutil.rmtree(WEB / d, ignore_errors=True)
     for lang in ("en", "ko"):
         for b in buttons.values():
@@ -650,6 +728,7 @@ if __name__ == "__main__":
             recipe_page(r, lang)
         prompts_index(lang)
         recipes_index(lang)
+        examples_index(lang)
     count = sitemap()
     update_home_tiles()
     write_examples_js()

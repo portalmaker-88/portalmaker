@@ -963,3 +963,32 @@ html.sheet-open { overflow: hidden; scroll-snap-type: none; }
   .home-recipes.hs-list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; padding-bottom: 4px; }
   .hs-list > li { flex: 0 0 78%; scroll-snap-align: start; }
 }
+
+/* ===== 미리보기: 이 다음에 많이 누르는 버튼 ===== */
+.pv-next { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pv-next-btn {
+  display: grid; grid-template-columns: auto 1fr; column-gap: 10px; width: 100%; padding: .6rem .8rem; text-align: left;
+  border: 1px solid var(--color-border); border-radius: var(--radius-element); background: var(--color-background-surface);
+  color: var(--color-text-primary); font: inherit; cursor: pointer;
+}
+.pv-next-btn:hover { border-color: var(--color-border-emphasized); }
+.pv-next-btn:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.pv-next-num { grid-row: span 2; align-self: center; font-family: var(--font-family-code); font-size: .8rem; color: var(--color-text-accent); }
+.pv-next-name { font-weight: 700; }
+.pv-next-sub { font-size: .78rem; color: var(--color-text-supporting); }
+
+/* ===== 원하는 레시피 요청 ===== */
+.req-group { border: 0; margin: 1rem 0 0; padding: 0; }
+.req-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.req-chip {
+  min-height: var(--size-element-md); padding: 0 var(--spacing-3); border: 1px solid var(--color-border); border-radius: var(--radius-full);
+  background: var(--color-background-surface); color: var(--color-text-primary); font: inherit; font-size: .88rem; cursor: pointer;
+}
+.req-chip[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-accent-muted); font-weight: 700; }
+.req-chip:focus-visible, .req-link:focus-visible, .recipes-home-link:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.req-send { margin-top: 1.2rem; }
+.req-link { margin-top: 10px; padding: 0; border: 0; background: none; color: var(--color-text-accent); font: inherit; font-size: .9rem; text-decoration: underline; cursor: pointer; }
+.recipes-home-more { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 14px; }
+.recipes-home-more .recipes-home-all { margin-top: 0; }
+.recipes-home-link { padding: 0; border: 0; background: none; color: var(--color-text-secondary); font: inherit; font-size: .88rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.recipes-home-link:hover { color: var(--color-text-primary); }
