@@ -46,7 +46,19 @@
       exTitle: '이렇게 나옵니다 (예시)',
       exNote: '가상의 회사로 만든 예시예요. 실제 결과는 대화에 따라 달라요.',
       exAsk: 'AI 첫 질문에 이렇게 답했어요',
-      exResult: '마지막 버튼까지 끝낸 결과물'
+      exResult: '마지막 버튼까지 끝낸 결과물',
+      nextTitle: '이 다음에 많이 누르는 버튼',
+      nextNote: '레시피 {n}개에서 이 버튼 바로 뒤에 왔어요',
+      reqOpen: '찾는 레시피가 없나요? 요청하기',
+      reqTitle: '어떤 레시피가 있으면 좋을까요?',
+      reqLead: '요청이 많은 것부터 새 레시피로 만들어요. 고른 항목은 개수로만 셉니다.',
+      reqJob: '어떤 일에 쓰나요?',
+      reqKind: '어떤 결과물이 필요한가요?',
+      reqSend: '요청 보내기',
+      reqPick: '두 가지를 하나씩 골라 주세요',
+      reqThanks: '고마워요! 요청이 많은 것부터 새 레시피로 만들게요.',
+      reqJobs: { biz: '신사업·전략', mkt: '마케팅·브랜딩', pm: '서비스·기획(PM)', sales: '영업·고객응대', hr: '인사·조직', ops: '운영·문제해결', data: '데이터·자동화', office: '일반 사무·보고', etc: '기타' },
+      reqKinds: { report: '보고서', plan: '기획·제안서', email: '메일·메시지', slides: '발표자료', content: '마케팅 콘텐츠', analysis: '분석·정리', sheet: '엑셀·표', etc: '기타' }
     },
     en: {
       asks: 'The AI will ask you first',
@@ -84,7 +96,19 @@
       exTitle: 'What you get (example)',
       exNote: 'An example made with a fictional company. Your results will depend on your chat.',
       exAsk: "Answer to the AI's first question",
-      exResult: 'Result after the last button'
+      exResult: 'Result after the last button',
+      nextTitle: 'Often pressed next',
+      nextNote: 'Came right after this button in {n} recipes',
+      reqOpen: "Can't find your recipe? Request one",
+      reqTitle: 'What recipe would help you?',
+      reqLead: 'We build the most requested ones first. Your picks are only counted.',
+      reqJob: 'What kind of work?',
+      reqKind: 'What do you need to produce?',
+      reqSend: 'Send request',
+      reqPick: 'Please pick one of each',
+      reqThanks: 'Thanks! We build the most requested recipes first.',
+      reqJobs: { biz: 'Strategy', mkt: 'Marketing', pm: 'Product (PM)', sales: 'Sales & CS', hr: 'HR', ops: 'Operations', data: 'Data & automation', office: 'Office & reporting', etc: 'Other' },
+      reqKinds: { report: 'Report', plan: 'Plan or proposal', email: 'Email or message', slides: 'Slides', content: 'Marketing content', analysis: 'Analysis', sheet: 'Spreadsheet', etc: 'Other' }
     }
   };
 
@@ -280,6 +304,42 @@
       });
       body.appendChild(ul);
     }
+
+    var nx = nextButtons(n);
+    if (nx.length) {
+      body.appendChild(el('h3', 'pv-sub', tx.nextTitle));
+      var nl = el('ul', 'pv-next');
+      nx.forEach(function (x) {
+        var nb = app.getButton(x.n);
+        if (!nb) return;
+        var li = el('li');
+        var a = el('button', 'pv-next-btn');
+        a.type = 'button';
+        a.appendChild(el('span', 'pv-next-num', pad(x.n)));
+        a.appendChild(el('span', 'pv-next-name', nb.name));
+        a.appendChild(el('span', 'pv-next-sub', fmt(tx.nextNote, { n: x.c })));
+        a.addEventListener('click', function () {
+          track('next_button', { from_button: n, button_number: x.n });
+          openPreview(x.n, 'next');
+        });
+        li.appendChild(a);
+        nl.appendChild(li);
+      });
+      body.appendChild(nl);
+    }
+  }
+
+  // 레시피에서 n번 바로 뒤에 온 버튼을 세어 많은 순으로 3개 (같으면 번호 순)
+  function nextButtons(n) {
+    if (!window.RecipePanel) return [];
+    var cnt = {};
+    window.RecipePanel.list().forEach(function (r) {
+      for (var i = 0; i < r.steps.length - 1; i++) {
+        if (r.steps[i] === n && r.steps[i + 1] !== n) cnt[r.steps[i + 1]] = (cnt[r.steps[i + 1]] || 0) + 1;
+      }
+    });
+    return Object.keys(cnt).map(function (k) { return { n: +k, c: cnt[k] }; })
+      .sort(function (a, b) { return b.c - a.c || a.n - b.n; }).slice(0, 3);
   }
 
   function openPreview(n, source) {
@@ -367,6 +427,10 @@
 
     if (!recipes.length && !buttons.length) {
       results.appendChild(el('p', 'search-hint', tx.none));
+      var rq = el('button', 'req-link', tx.reqOpen);
+      rq.type = 'button';
+      rq.addEventListener('click', function () { openRequest('search_none'); });
+      results.appendChild(rq);
     }
     if (recipes.length) section(tx.recipes, recipes.length, 'recipes', recipes.slice(0, shown.recipes).map(function (x) {
       var r = x.r;
@@ -668,6 +732,61 @@
     renderHomeRecipes();
   });
 
+  // ===== (5) 원하는 레시피 요청: 직무 + 결과물 종류를 하나씩 골라 보냄 (개수로만 집계) =====
+  var request = makeSheet('request-sheet', 'request-title');
+  var reqFrom = '';
+  function renderRequest() {
+    var tx = t();
+    var body = request.body;
+    body.textContent = '';
+    var h = el('h2', 'pv-title', tx.reqTitle);
+    h.id = 'request-title';
+    body.appendChild(h);
+    body.appendChild(el('p', 'pv-intro', tx.reqLead));
+    var pick = { c: '', k: '' };
+    function group(label, opts, key) {
+      var fs = el('fieldset', 'req-group');
+      fs.appendChild(el('legend', 'pv-sub', label));
+      var wrap = el('div', 'req-chips');
+      Object.keys(opts).forEach(function (code) {
+        var b = el('button', 'req-chip', opts[code]);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function () {
+          pick[key] = code;
+          wrap.querySelectorAll('.req-chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        });
+        wrap.appendChild(b);
+      });
+      fs.appendChild(wrap);
+      body.appendChild(fs);
+    }
+    group(tx.reqJob, tx.reqJobs, 'c');
+    group(tx.reqKind, tx.reqKinds, 'k');
+    var send = el('button', 'pv-copy req-send', tx.reqSend);
+    send.type = 'button';
+    send.addEventListener('click', function () {
+      if (!pick.c || !pick.k) { app.toast(tx.reqPick); return; }
+      if (window.Feedback) window.Feedback.log({ e: 'req', t: pick.c, n: 0, v: pick.k });
+      track('recipe_request', { job: pick.c, kind: pick.k, from: reqFrom, search_term: reqFrom === 'search_none' ? input.value.trim().slice(0, 60) : '' });
+      body.textContent = '';
+      var done = el('h2', 'pv-title', tx.reqThanks);
+      done.id = 'request-title';
+      body.appendChild(done);
+    });
+    body.appendChild(send);
+  }
+  function openRequest(from) {
+    reqFrom = from || '';
+    renderRequest();
+    request.open();
+    request.box.scrollTop = 0;
+    request.box.focus({ preventScroll: true });
+    track('recipe_request_open', { from: reqFrom });
+  }
+  var reqHome = document.getElementById('home-recipes-request');
+  if (reqHome) reqHome.addEventListener('click', function () { openRequest('home'); });
+
   // ===== (4) 첫 화면 레시피 섹션: 이어서 하기 + 추천 레시피 =====
   // 추천은 분야별로 많이 찾을 만한 결과물 6개 (조회 데이터가 쌓이면 바꿀 것)
   var FEATURED = [86, 91, 90, 92, 48, 67]; // 원페이지 보고서, 회의록, 업무 요청 메일, 임원 보고 PPT, 카드뉴스, B2B 제안서
@@ -718,6 +837,8 @@
     return shown;
   }
   function renderHomeRecipes() {
+    var exLink = document.getElementById('home-examples');
+    if (exLink) exLink.href = (lang() === 'ko' ? '/ko' : '') + '/examples/';
     var box = document.getElementById('home-recipes');
     if (!box || !window.RecipePanel) return;
     var tx = t();
@@ -770,6 +891,7 @@
     renderHomeRecipes();
     if (runner.isOpen()) renderRunner();
     if (preview.isOpen()) renderPreview();
+    if (request.isOpen()) renderRequest();
     if (search.isOpen()) {
       if (chipKey) { var c = document.querySelector('.make-chip[data-chip="' + chipKey + '"]'); if (c) input.value = c.textContent.trim(); }
       input.placeholder = t().placeholder;

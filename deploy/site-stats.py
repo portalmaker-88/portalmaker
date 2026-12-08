@@ -10,6 +10,7 @@
       event=open  value=chatgpt|claude|gemini|perplexity  (AI에서 바로 열기)
       event=fb    value=up|down|skip|q|generic|off|long   (써 본 뒤 피드백, q 등은 👎 이유)
       type=b(버튼)|r(레시피), item=번호
+      event=req   type=직무 코드, item=0, value=결과물 종류 코드   (원하는 레시피 요청)
 구글 시트 'BUTTON 방문 통계 DB' 가 IMPORTDATA 로 이 파일들을 읽고, 대시보드가 그 시트를 읽습니다.
 
 Nginx 기록은 14일만 남으므로, 지난 날짜 숫자는 상태 파일(~/.local/share/portalmaker-stats/daily.json)에
@@ -105,7 +106,9 @@ ASSET_RE = re.compile(r"\.[A-Za-z0-9]{1,5}$")
 EVENT_OK = {
     "open": {"chatgpt", "claude", "gemini", "perplexity"},
     "fb": {"up", "down", "skip", "q", "generic", "off", "long"},
+    "req": {"report", "plan", "email", "slides", "content", "analysis", "sheet", "etc"},
 }
+REQ_JOBS = {"biz", "mkt", "pm", "sales", "hr", "ops", "data", "office", "etc"}
 
 
 def parse_event(req):
@@ -117,7 +120,11 @@ def parse_event(req):
         k, _, v = part.partition("=")
         q[k] = v
     ev, typ, val = q.get("e", ""), q.get("t", ""), q.get("v", "")
-    if ev not in EVENT_OK or val not in EVENT_OK[ev] or typ not in ("b", "r"):
+    if ev not in EVENT_OK or val not in EVENT_OK[ev]:
+        return None
+    if ev == "req":
+        return (ev, typ, 0, val) if typ in REQ_JOBS else None
+    if typ not in ("b", "r"):
         return None
     try:
         n = int(q.get("n", ""))

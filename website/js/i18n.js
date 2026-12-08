@@ -48,7 +48,9 @@
       hrKind: '레시피',
       hrTitle: '버튼 몇 개로 결과물 하나를 끝까지',
       hrLead: '레시피는 결과물 하나를 만드는 버튼 순서예요. 하나를 고르면 단계마다 복사할 프롬프트를 차례로 안내해요.',
-      hrAll: '레시피 168개 모두 보기'
+      hrAll: '레시피 168개 모두 보기',
+      hrExamples: '예시 결과 모아 보기',
+      hrRequest: '찾는 레시피가 없나요? 요청하기'
     },
     en: {
       skip: 'Skip to content',
@@ -86,7 +88,9 @@
       hrKind: 'RECIPES',
       hrTitle: 'A few buttons, one finished deliverable',
       hrLead: 'A recipe is the button order for one deliverable. Pick one and it walks you through the prompt to copy at each step.',
-      hrAll: 'See all 168 recipes'
+      hrAll: 'See all 168 recipes',
+      hrExamples: 'See example results',
+      hrRequest: "Can't find one? Request a recipe"
     }
   };
 

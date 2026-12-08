@@ -68,3 +68,12 @@
 .seo-example .ex-result p { margin: .2rem 0; }
 .seo-example .ex-result ul { margin: .15rem 0; padding-left: 1.2rem; color: var(--color-text-secondary); }
 .seo-example .ex-result li { margin: .15rem 0; }
+
+/* 예시 결과 모음 (/examples/) */
+.ex-card .eyebrow { margin: 0 0 .35rem; }
+.ex-card h2 a { color: var(--color-text-primary); text-decoration: none; }
+.ex-card h2 a:hover { text-decoration: underline; text-decoration-color: var(--color-accent); }
+.ex-flow { font-size: .85rem; color: var(--color-text-supporting); margin: -.25rem 0 .25rem; }
+.ex-more summary { cursor: pointer; margin-top: .9rem; font-weight: 600; color: var(--color-text-secondary); }
+.ex-actions { margin: 1rem 0 0; }
+.ex-actions .btn { text-decoration: none; padding: .55rem 1.1rem; font-size: .9rem; }
