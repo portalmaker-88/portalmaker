@@ -101,6 +101,11 @@
       <div class="container daily-inner" id="daily-root"></div>
     </section>
 
+    <!-- 마감이 다가오는 정부 지원사업 (한국어일 때, 공고가 있을 때만 보임): 내용은 js/support.js -->
+    <section class="support-home" id="support" aria-labelledby="support-title" hidden>
+      <div class="container support-inner" id="support-root"></div>
+    </section>
+
     <section class="recipes-home" id="recipes" aria-labelledby="recipes-home-title">
       <div class="container recipes-home-inner">
         <p class="page-label"><span class="page-label-kind" data-i18n="hrKind">RECIPES</span></p>
@@ -221,7 +226,7 @@
           <li><a class="tile" href="/prompts/90/" data-ko="시각화차트코드" data-en="Mermaid Chart"><span class="tile-num">90</span><span class="tile-label">Mermaid Chart</span></a></li>
         </ul>
         <footer class="site-footer">
-          <p>&copy; <span id="year"></span> BUTTON. All rights reserved. <span class="footer-links"><a href="/prompts/">Prompts</a> · <a href="/recipes/">Recipes</a> · <a href="/ko/" hreflang="ko">버튼 한국어</a> · <a href="/ko/prompts/">프롬프트</a> · <a href="/ko/recipes/">레시피</a></span></p>
+          <p>&copy; <span id="year"></span> BUTTON. All rights reserved. <span class="footer-links"><a href="/prompts/">Prompts</a> · <a href="/recipes/">Recipes</a> · <a href="/ko/" hreflang="ko">버튼 한국어</a> · <a href="/ko/prompts/">프롬프트</a> · <a href="/ko/recipes/">레시피</a> · <a href="/ko/support/">지원사업 공고</a></span></p>
         </footer>
       </div>
     </section>
@@ -262,5 +267,6 @@
   <script src="js/personas.js?v=dev"></script>
   <script src="js/finder.js?v=dev"></script>
   <script src="js/daily.js?v=dev"></script>
+  <script src="js/support.js?v=dev"></script>
 </body>
 </html>
