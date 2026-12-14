@@ -4,7 +4,7 @@
 (function () {
   var body = document.body;
   var lang = document.documentElement.lang === 'ko' ? 'ko' : 'en';
-  function store(v) { try { localStorage.setItem('lang', v); } catch (e) {} }
+  function store(v) { try { localStorage.setItem('lang', v); localStorage.setItem('langPicked', '1'); } catch (e) {} }
   store(lang);
   document.querySelectorAll('[data-set-lang]').forEach(function (a) {
     a.addEventListener('click', function () { store(a.getAttribute('data-set-lang')); });

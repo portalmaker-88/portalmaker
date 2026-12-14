@@ -250,7 +250,7 @@ def page(lang, path, title, desc, body, ld=(), og_type="article", scripts=()):
     alt_en = SITE + url("en", path)
     alt_ko = SITE + url("ko", path)
     lang_links = []
-    for code, flag, label in (("en", FLAG_EN, "English"), ("ko", FLAG_KO, "한국어")):
+    for code, flag, label in (("ko", FLAG_KO, "한국어"), ("en", FLAG_EN, "English")):
         cur = ' aria-current="true"' if code == lang else ""
         lang_links.append(
             f'<a class="lang-btn" href="{url(code, path)}" hreflang="{code}" lang="{code}" data-set-lang="{code}"'

@@ -100,7 +100,7 @@
 
   var tiles = Array.prototype.slice.call(document.querySelectorAll('.button-grid .tile'));
   var rows = {}; // 버튼 번호 -> { ko, en, promptKo, promptEn }
-  var lang = 'en'; // 기본 언어는 영어. 전에 고른 언어가 있으면 아래에서 그걸로 바꿈
+  var lang = 'ko'; // 기본 언어는 한국어. 직접 고른 언어가 있으면 아래에서 그걸로 바꿈
 
   function store(key, value) {
     try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) {}
@@ -153,6 +153,7 @@
     if (LANGS.indexOf(next) < 0) return;
     lang = next;
     store(LANG_KEY, next);
+    store('langPicked', '1');
     apply();
   }
 
@@ -195,7 +196,7 @@
   // 지난 방문 때 받아둔 이름을 먼저 보여주고, 시트에서 새로 받아오면 바꿈
   try { rows = JSON.parse(store(CACHE_KEY) || '{}') || {}; } catch (e) { rows = {}; }
   var saved = store(LANG_KEY);
-  if (LANGS.indexOf(saved) >= 0) lang = saved;
+  if (LANGS.indexOf(saved) >= 0 && store('langPicked') === '1') lang = saved;
 
   // 버튼을 누르면 현재 언어의 프롬프트를 클립보드에 복사
   var toast = document.createElement('div');
