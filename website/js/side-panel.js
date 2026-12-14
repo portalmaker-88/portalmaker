@@ -28,23 +28,11 @@
   var tabLabel = document.getElementById('panel-tab-label');
 
   var rows = window.RECIPES_SNAPSHOT || []; // 시트 한 줄 = 문자열 8칸
-  // 레시피 진행 상황: 복사한 단계를 기기에 저장 (새로고침·다음 방문에도 유지, 언어를 바꿔도 유지)
+  // 레시피 진행 상황: 이 페이지를 보는 동안만 기억함. 새로고침하거나 다시 들어오면 체크 표시 없이 처음부터.
   // { "12": { d: [1, 2], t: 마지막으로 복사한 시각 } }  d = 복사한 단계 순번(레시피 칸을 ➔로 나눈 순번)
-  var PROGRESS_KEY = 'recipe-progress';
   var progress = {};
-  try { progress = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}') || {}; } catch (e) { progress = {}; }
-  function saveProgress() { try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (e) {} }
-  // 마지막으로 복사한 지 6시간이 지난 기록은 지움: 나중에 새 작업을 하러 왔을 때 예전 체크 표시가 남지 않게.
-  // 6시간 안에 다시 오면 (같은 AI 대화를 이어가는 중일 테니) 그대로 이어서 할 수 있음.
-  var PROGRESS_TTL = 6 * 60 * 60 * 1000;
-  (function prune() {
-    var now = Date.now(), changed = false;
-    Object.keys(progress).forEach(function (k) {
-      var p = progress[k];
-      if (!p || !p.d || !(now - (p.t || 0) < PROGRESS_TTL)) { delete progress[k]; changed = true; }
-    });
-    if (changed) saveProgress();
-  })();
+  try { localStorage.removeItem('recipe-progress'); } catch (e) {} // 예전 버전이 기기에 남긴 기록 지우기
+  function saveProgress() {}
   function isDone(no, si) { var p = progress[no]; return !!(p && p.d.indexOf(si) >= 0); }
   var category = -1; // 고른 카테고리 순번 (-1 = 전체). 언어가 바뀌어도 같은 카테고리가 유지되게 순번으로 기억
   var target = linkedRecipe(); // 공유 링크로 들어온 레시피 번호 (강조 표시). 없으면 0
