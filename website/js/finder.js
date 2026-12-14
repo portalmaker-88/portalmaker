@@ -433,7 +433,7 @@
     var recipes = (window.RecipePanel ? window.RecipePanel.list() : [])
       .map(function (r) { return { r: r, s: scoreRecipe(r, terms, any) }; })
       .filter(function (x) { return x.s > 0; })
-      .sort(function (a, b) { return b.s - a.s || a.r.no - b.r.no; });
+      .sort(function (a, b) { return a.r.no - b.r.no; }); // 레시피는 번호 오름차순
     var buttons = [];
     for (var n = 1; n <= app.count; n++) {
       var b = app.getButton(n);
@@ -683,6 +683,12 @@
         }));
       }
       actions.appendChild(el('p', 'rn-howto', tx.howto));
+      if (doneN) { // 하던 중이라도 새 작업이면 체크 표시를 지우고 처음부터
+        var fresh = el('button', 'rn-link', tx.restart);
+        fresh.type = 'button';
+        fresh.addEventListener('click', function () { RP.reset(r.no); track('recipe_restart', { recipe_number: r.no, done: doneN }); });
+        actions.appendChild(fresh);
+      }
     } else {
       actions.appendChild(el('p', 'rn-done', tx.allDone));
       var again = el('button', 'rn-link', tx.restart);
@@ -750,6 +756,8 @@
     if (!window.RecipePanel || !window.RecipePanel.detail(no)) return;
     if (window.RecipePanel.close) window.RecipePanel.close();
     runNo = no;
+    // 다 끝낸 레시피를 다시 열면 새 작업으로 보고 처음부터 (체크 표시 지움)
+    if (window.RecipePanel.isComplete && window.RecipePanel.isComplete(no)) window.RecipePanel.reset(no);
     renderRunner();
     runner.open();
     runner.box.scrollTop = 0;
