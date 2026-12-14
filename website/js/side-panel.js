@@ -34,6 +34,17 @@
   var progress = {};
   try { progress = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}') || {}; } catch (e) { progress = {}; }
   function saveProgress() { try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (e) {} }
+  // 마지막으로 복사한 지 6시간이 지난 기록은 지움: 나중에 새 작업을 하러 왔을 때 예전 체크 표시가 남지 않게.
+  // 6시간 안에 다시 오면 (같은 AI 대화를 이어가는 중일 테니) 그대로 이어서 할 수 있음.
+  var PROGRESS_TTL = 6 * 60 * 60 * 1000;
+  (function prune() {
+    var now = Date.now(), changed = false;
+    Object.keys(progress).forEach(function (k) {
+      var p = progress[k];
+      if (!p || !p.d || !(now - (p.t || 0) < PROGRESS_TTL)) { delete progress[k]; changed = true; }
+    });
+    if (changed) saveProgress();
+  })();
   function isDone(no, si) { var p = progress[no]; return !!(p && p.d.indexOf(si) >= 0); }
   var category = -1; // 고른 카테고리 순번 (-1 = 전체). 언어가 바뀌어도 같은 카테고리가 유지되게 순번으로 기억
   var target = linkedRecipe(); // 공유 링크로 들어온 레시피 번호 (강조 표시). 없으면 0
@@ -318,6 +329,11 @@
     markDone: markDone,
     // 진행 기록 지우기 (처음부터 다시)
     reset: function (no) { delete progress[no]; saveProgress(); document.dispatchEvent(new CustomEvent('recipe:progress', { detail: { no: no } })); },
+    // 모든 단계를 다 복사한 레시피인지
+    isComplete: function (no) {
+      var r = detail(no);
+      return !!(r && r.steps.length && r.steps.every(function (x) { return isDone(no, x.si); }));
+    },
     // 진행 중인(시작했지만 끝내지 않은) 레시피, 최근 것부터
     inProgress: function () {
       return Object.keys(progress).map(Number).map(function (no) {
