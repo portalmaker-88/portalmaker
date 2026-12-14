@@ -20,6 +20,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
@@ -30,7 +31,11 @@ KST = timezone(timedelta(hours=9))
 MAX_ITEMS = 150
 UA = "Mozilla/5.0 (compatible; button-site-support-fetch/1.0)"
 
-KSTARTUP_URL = "https://apis.data.go.kr/B552735/kisedKstartupService01/getAnnouncementInformation01"
+# 2026-11 공공데이터포털 안내 주소가 2.0 으로 바뀜. 새로 신청한 키는 2.0 에만 승인될 수 있어 2.0 먼저, 안 되면 1.0
+KSTARTUP_URLS = [
+    "https://apis.data.go.kr/B552735/kisedKstartupService02/getAnnouncementInformation02",
+    "https://apis.data.go.kr/B552735/kisedKstartupService01/getAnnouncementInformation01",
+]
 BIZINFO_URL = "https://www.bizinfo.go.kr/uss/rss/bizinfoApi.do"
 
 
@@ -54,8 +59,12 @@ def load_env():
 
 def get_json(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        raw = r.read().decode("utf-8", "replace")
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            raw = r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", "replace")[:200]
+        raise RuntimeError(f"HTTP {e.code} {clean(body.replace('<', ' <'), 80)}".strip())
     try:
         return json.loads(raw)
     except ValueError:
@@ -97,6 +106,17 @@ def pick(d, *keys):
 
 # ---------- K-Startup (공공데이터포털) ----------
 def fetch_kstartup(key):
+    errors = []
+    for base in KSTARTUP_URLS:
+        try:
+            return fetch_kstartup_from(base, key)
+        except Exception as e:
+            ver = "v2" if "Service02" in base else "v1"
+            errors.append(f"{ver} " + str(e).replace("<", "").replace(">", ""))
+    raise RuntimeError(" / ".join(errors))
+
+
+def fetch_kstartup_from(base, key):
     items = []
     # 공공데이터포털 키는 '인코딩'(%가 들어 있음)과 '디코딩' 두 가지로 주어짐. 어느 쪽이든 받음
     k = key if "%" in key else urllib.parse.quote(key, safe="")
@@ -105,8 +125,12 @@ def fetch_kstartup(key):
             "serviceKey=" + k, f"page={page}", "perPage=100", "returnType=json",
             urllib.parse.quote("cond[rcrt_prgs_yn::EQ]", safe="") + "=Y",
         ])
-        data = get_json(KSTARTUP_URL + "?" + q)
-        rows = data.get("data") or []
+        data = get_json(base + "?" + q)
+        if not isinstance(data, dict):
+            raise RuntimeError("unexpected response")
+        rows = data.get("data") or data.get("items") or []
+        if isinstance(rows, dict):
+            rows = rows.get("item") or []
         for d in rows:
             sn = pick(d, "pbanc_sn", "id")
             url = pick(d, "detl_pg_url", "biz_gdnc_url", "biz_aply_url")
