@@ -11,6 +11,7 @@ website/ 안에 저장합니다. 검색엔진은 자바스크립트로 불러오
   website/ko/recipes/N/index.html   한국어 레시피 페이지 → /ko/recipes/N/
   website/prompts/, website/recipes/ (+ /ko/)  목록 페이지
   website/examples/ (+ /ko/)        예시 결과 모음 페이지
+  website/support/ (+ /ko/)         정부 지원사업 공고 페이지 (목록은 js/support.js 가 /stats/support.json 에서 그림)
   website/sitemap.xml               모든 주소 + 언어 짝(hreflang)
   website/index.html                첫 화면 버튼 90개에 실제 이름과 버튼 페이지 링크를 넣음
 
@@ -186,14 +187,14 @@ T = {
         "copy": "Copy prompt", "copyN": "Copy button {n}", "copied": "Prompt copied",
         "copyFail": "Could not copy. Please try again", "see": "See the prompt",
         "button": "Button", "recipe": "Recipe", "langLabel": "Choose language",
-        "skip": "Skip to content", "examples": "Example results",
+        "skip": "Skip to content", "examples": "Example results", "support": "Support programs",
     },
     "ko": {
         "home": "버튼 홈", "prompts": "전체 프롬프트", "recipes": "전체 레시피", "howto": "사용 방법",
         "copy": "프롬프트 복사", "copyN": "버튼 {n} 복사", "copied": "프롬프트를 복사했어요",
         "copyFail": "복사하지 못했어요. 다시 눌러 주세요", "see": "프롬프트 보기",
         "button": "버튼", "recipe": "레시피", "langLabel": "언어 선택",
-        "skip": "본문으로 건너뛰기", "examples": "예시 결과",
+        "skip": "본문으로 건너뛰기", "examples": "예시 결과", "support": "지원사업 공고",
     },
 }
 
@@ -239,7 +240,7 @@ def breadcrumbs(lang, items):
     }
 
 
-def page(lang, path, title, desc, body, ld=(), og_type="article"):
+def page(lang, path, title, desc, body, ld=(), og_type="article", scripts=()):
     t = T[lang]
     # 한국어 페이지 제목 끝은 "· 버튼 BUTTON" (구글에서 '버튼'으로 찾을 때 브랜드로 묶이도록)
     if lang == "ko" and title.endswith(" · BUTTON"):
@@ -323,6 +324,7 @@ def page(lang, path, title, desc, body, ld=(), og_type="article"):
         <a href="{url(lang, 'prompts/')}">{t['prompts']}</a>
         <a href="{url(lang, 'recipes/')}">{t['recipes']}</a>
         <a href="{url(lang, 'examples/')}">{t['examples']}</a>
+        <a href="{url(lang, 'support/')}">{t['support']}</a>
         <a href="/how-to-use.html">{t['howto']}</a>
       </nav>
       <p>&copy; <span id="year"></span> {BRAND[lang]}. All rights reserved.</p>
@@ -334,7 +336,7 @@ def page(lang, path, title, desc, body, ld=(), og_type="article"):
   <script src="/js/feedback.js?v=dev"></script>
   <script src="/js/ai-open.js?v=dev"></script>
   <script src="/js/personas.js?v=dev"></script>
-  <script src="/js/pages.js?v=dev"></script>
+  <script src="/js/pages.js?v=dev"></script>{''.join(f'\n  <script src="{x}"></script>' for x in scripts)}
 </body>
 </html>
 """
@@ -688,6 +690,44 @@ def examples_index(lang):
     write(url(lang, path).lstrip("/") + "index.html", page(lang, path, title, desc, body, ld, og_type="website"))
 
 
+# ---------- 지원사업 공고 (/support/, /ko/support/): 내용은 서버가 받은 /stats/support.json 을 js/support.js 가 그림 ----------
+def support_page(lang):
+    t = T[lang]
+    if lang == "ko":
+        title = "마감 임박 정부 지원사업 공고와 AI 신청서 프롬프트 · BUTTON"
+        desc = ("K-Startup·기업마당의 정부 지원사업 공고를 마감이 가까운 순서로 보여 드려요. 공고를 고르면 공고 내용이 들어간 "
+                "신청서·사업계획서 작성 프롬프트를 ChatGPT·Claude·Gemini에 바로 붙여넣을 수 있어요.")
+        h1 = "정부 지원사업 공고로 신청서 쓰기"
+        lead = "마감이 다가오는 지원사업 공고를 모았어요. 공고를 고르고 \"이 공고로 신청서 쓰기\"를 누르면, 공고 내용이 들어간 신청서 프롬프트를 복사하거나 AI에서 바로 열 수 있어요."
+        how = "붙여넣으면 AI가 먼저 자격 확인에 필요한 것을 물어보고, 답하면 항목별 초안과 평가위원 관점의 점검까지 해 줘요. 공고는 3시간마다 새로 받아요."
+        loading = "공고를 불러오는 중이에요…"
+    else:
+        title = "Korean Government Support Programs Closing Soon, with AI Application Prompts · BUTTON"
+        desc = ("Korean government startup and SME support programs from K-Startup and Bizinfo, sorted by deadline. Pick one to copy an "
+                "application-writing prompt with the program details filled in, for ChatGPT, Claude or Gemini.")
+        h1 = "Write an application from a support program notice"
+        lead = "Korean government support programs closing soon. Pick one and tap \"Write an application for this\" to copy a prompt with the program details filled in, or open it straight in an AI chat."
+        how = "Paste it and the AI first asks what it needs to check eligibility, then drafts each section and reviews it like an evaluator. Programs refresh every 3 hours. Notices are in Korean."
+        loading = "Loading programs…"
+    path = "support/"
+    crumbs = [(t["home"], url(lang, "")), (t["support"], url(lang, path))]
+    body = f"""    <article class="container howto-inner seo-page support-page">
+      {crumbs_html(crumbs)}
+      <p class="eyebrow">BUTTON GRANTS</p>
+      <h1>{e(h1)}</h1>
+      <p class="howto-lead">{e(lead)}</p>
+      <p class="seo-how">{e(how)}</p>
+      <div id="support-page-root" class="support-page-root"><p class="sp-loading">{loading}</p></div>
+    </article>
+"""
+    ld = [breadcrumbs(lang, crumbs), {
+        "@context": "https://schema.org", "@type": "CollectionPage", "name": h1, "description": desc,
+        "inLanguage": lang, "url": SITE + url(lang, path),
+    }]
+    write(url(lang, path).lstrip("/") + "index.html",
+          page(lang, path, title, desc, body, ld, og_type="website", scripts=["/js/support.js?v=dev"]))
+
+
 # ---------- 한국어 첫 화면 (/ko/): '버튼' 브랜드 검색용 ----------
 def ko_home():
     lang, t = "ko", T["ko"]
@@ -748,7 +788,7 @@ def sitemap():
     <lastmod>{TODAY}</lastmod>
     <priority>0.6</priority>
   </url>"""]
-    urls += pair("prompts/", "0.9") + pair("recipes/", "0.9") + pair("examples/", "0.8")
+    urls += pair("prompts/", "0.9") + pair("recipes/", "0.9") + pair("examples/", "0.8") + pair("support/", "0.8")
     for n in buttons:
         urls += pair(f"prompts/{n}/", "0.7")
     for n in recipes:
@@ -777,7 +817,7 @@ def update_home_tiles():
 
 
 if __name__ == "__main__":
-    for d in ("prompts", "recipes", "examples", "ko"):
+    for d in ("prompts", "recipes", "examples", "support", "ko"):
         shutil.rmtree(WEB / d, ignore_errors=True)
     for lang in ("en", "ko"):
         for b in buttons.values():
@@ -787,6 +827,7 @@ if __name__ == "__main__":
         prompts_index(lang)
         recipes_index(lang)
         examples_index(lang)
+        support_page(lang)
     ko_home()
     count = sitemap()
     update_home_tiles()

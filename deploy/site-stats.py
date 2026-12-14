@@ -13,6 +13,7 @@
       event=req   type=직무 코드, item=0, value=결과물 종류 코드   (원하는 레시피 요청)
       event=draw  type=b, item=첫 버튼, value=reveal|copy           (오늘의 버튼 뽑기)
       event=persona type=b, item=버튼, value=인물 id               (인물 카드)
+      event=sup   type=s, item=1(첫 화면)|2(공고 페이지), value=copy|orig  (지원사업 공고로 신청서 쓰기)
 구글 시트 'BUTTON 방문 통계 DB' 가 IMPORTDATA 로 이 파일들을 읽고, 대시보드가 그 시트를 읽습니다.
 
 Nginx 기록은 14일만 남으므로, 지난 날짜 숫자는 상태 파일(~/.local/share/portalmaker-stats/daily.json)에
@@ -111,6 +112,7 @@ EVENT_OK = {
     "req": {"report", "plan", "email", "slides", "content", "analysis", "sheet", "etc"},
     "draw": {"reveal", "copy"},  # 오늘의 버튼 뽑기 (js/daily.js), item = 뽑힌 첫 버튼
     "persona": {"boss", "kid", "investor", "customer", "rival", "newbie", "ceo", "legal"},  # 인물 카드 고름 (js/personas.js)
+    "sup": {"copy", "orig"},  # 지원사업 공고 (js/support.js): 신청서 프롬프트 복사 / 공고 원문 열기. item 1=첫 화면 2=공고 페이지
 }
 REQ_JOBS = {"biz", "mkt", "pm", "sales", "hr", "ops", "data", "office", "etc"}
 
@@ -128,7 +130,7 @@ def parse_event(req):
         return None
     if ev == "req":
         return (ev, typ, 0, val) if typ in REQ_JOBS else None
-    if typ not in ("b", "r"):
+    if typ not in ("b", "r", "s"):  # s = 지원사업 공고 (open, fb 도 s 로 옴)
         return None
     try:
         n = int(q.get("n", ""))
