@@ -2,7 +2,7 @@
 """서버에서 auto-update.sh 가 10분마다 실행: Nginx 접속 기록으로 날짜별 조회수와 AI 인용 횟수를 셉니다.
 
 결과(공개, 숫자만 담김):
-  /var/www/website/stats/daily.txt   date,pageviews,ai_cite,ai_ref,ai_crawl
+  /var/www/website/stats/daily.txt   date,pageviews,ai_cite,ai_ref,ai_crawl,bot_search,bot_other
   /var/www/website/stats/agents.txt  date,kind,agent,count
   /var/www/website/stats/meta.txt    key,value  (마지막 집계 시각, 오류 등)
   /var/www/website/stats/events.txt  date,event,type,item,value,count
@@ -23,6 +23,13 @@ Nginx 기록은 14일만 남으므로, 지난 날짜 숫자는 상태 파일(~/.
 AI 인용(ai_cite): ChatGPT·Perplexity·Claude 같은 AI가 사용자 질문에 답하려고 페이지를 실제로 읽어 간 횟수.
 AI 유입(ai_ref): AI 답변 속 링크를 눌러 사람이 들어온 횟수.
 AI 수집(ai_crawl): AI 회사의 수집 봇(학습·검색 색인)이 다녀간 횟수. 인용 합계에는 넣지 않습니다.
+검색 봇(bot_search): 구글·네이버·다음·빙 같은 검색엔진 봇이 페이지를 읽어 간 횟수. 봇 이름별 숫자는
+  agents.txt 에 kind=search 로 남습니다. 네이버(Yeti)·다음 봇처럼 이름에 bot 이 없는 봇도 여기로 셉니다.
+기타 봇(bot_other): 그 밖에 봇·수집 프로그램으로 보이는 접속이 페이지를 연 횟수 (이름은 남기지 않음).
+조회수에는 둘 다 넣지 않습니다.
+
+세는 규칙을 바꾸면 RULES 숫자를 올립니다. 올린 뒤 첫 집계에서, 접속 기록이 하루 내내 남아 있는 날은
+max 대신 새 규칙의 숫자로 바꿔 씁니다 (기록이 없는 지난 날짜는 그대로 둡니다).
 """
 import glob
 import gzip
@@ -38,6 +45,7 @@ STATE = os.environ.get(
     "STATS_STATE", os.path.expanduser("~/.local/share/portalmaker-stats/daily.json")
 )
 KST = timezone(timedelta(hours=9))
+RULES = 2  # 세는 규칙 버전 (2: 검색 봇·기타 봇 칸 추가, 네이버·다음 봇을 조회수에서 뺌)
 
 LINE_RE = re.compile(
     r'^\S+ \S+ \S+ \[([^\]]+)\] "(\S+) (\S+)[^"]*" (\d{3}) \S+ "([^"]*)" "([^"]*)"'
@@ -73,6 +81,29 @@ AI_CRAWL = [
     ("MistralAI", "MistralAI"),
     ("YouBot", "YouBot"),
     ("Diffbot", "Diffbot"),
+]
+# 검색엔진 봇 (AI_CRAWL 다음에 봄: Applebot-Extended 등은 위에서 먼저 걸림)
+SEARCH_BOTS = [
+    ("Googlebot", "Googlebot (구글)"),
+    ("Google-InspectionTool", "구글 기타 봇"),
+    ("GoogleOther", "구글 기타 봇"),
+    ("AdsBot-Google", "구글 기타 봇"),
+    ("Mediapartners-Google", "구글 기타 봇"),
+    ("Storebot-Google", "구글 기타 봇"),
+    ("Google-Site-Verification", "구글 기타 봇"),
+    ("Yeti", "Yeti (네이버)"),
+    ("Daumoa", "다음 봇"),
+    ("Daum/", "다음 봇"),
+    ("bingbot", "Bingbot (빙)"),
+    ("BingPreview", "Bingbot (빙)"),
+    ("Applebot", "Applebot (애플)"),
+    ("DuckDuckBot", "DuckDuckBot"),
+    ("YandexBot", "Yandex"),
+    ("Baiduspider", "Baidu"),
+    ("Sogou", "Sogou"),
+    ("SeznamBot", "Seznam"),
+    ("PetalBot", "PetalBot (화웨이)"),
+    ("Slurp", "Yahoo"),
 ]
 # AI 답변에서 링크를 눌렀을 때의 출처 (유입)
 AI_REF_HOSTS = [
@@ -114,6 +145,7 @@ EVENT_OK = {
     "persona": {"boss", "kid", "investor", "customer", "rival", "newbie", "ceo", "legal"},  # 인물 카드 고름 (js/personas.js)
     "sup": {"copy", "orig"},  # 지원사업 공고 (js/support.js): 신청서 프롬프트 복사 / 공고 원문 열기. item 1=첫 화면 2=공고 페이지
 }
+COLS = ["pageviews", "ai_cite", "ai_ref", "ai_crawl", "bot_search", "bot_other"]
 REQ_JOBS = {"biz", "mkt", "pm", "sales", "hr", "ops", "data", "office", "etc"}
 
 
@@ -188,7 +220,7 @@ def scan(paths):
     events = {}  # (date, event, type, item, value) -> n
 
     def bump(d, key, kind=None, agent=None):
-        row = days.setdefault(d, {"pageviews": 0, "ai_cite": 0, "ai_ref": 0, "ai_crawl": 0})
+        row = days.setdefault(d, {c: 0 for c in COLS})
         row[key] += 1
         if agent:
             k = (d, kind, agent)
@@ -219,7 +251,14 @@ def scan(paths):
                     if status < 400 and is_page(req):
                         bump(d, "ai_cite", "cite", fetcher)
                     continue
+                searcher = match(ua, SEARCH_BOTS)
+                if searcher:
+                    if status < 400 and is_page(req):
+                        bump(d, "bot_search", "search", searcher)
+                    continue
                 if not ua or ua == "-" or BOT_RE.search(ua):
+                    if status < 400 and is_page(req):
+                        bump(d, "bot_other")
                     continue
                 if method == "GET" and status in (200, 304):
                     ev = parse_event(req)
@@ -240,9 +279,10 @@ def load_state():
     try:
         with open(STATE, encoding="utf-8") as f:
             data = json.load(f)
-        return data.get("days", {}), data.get("agents", {}), data.get("events", {})
+        return (data.get("days", {}), data.get("agents", {}), data.get("events", {}),
+                int(data.get("rules", 1)))
     except (OSError, ValueError):
-        return {}, {}, {}
+        return {}, {}, {}, RULES
 
 
 def write_atomic(path, text):
@@ -263,12 +303,23 @@ def main():
     if not readable:
         meta.append(("error", "cannot read nginx logs: " + LOG_GLOB))
 
-    days, agents, events = load_state()
+    days, agents, events, rules = load_state()
     try:
         new_days, new_agents, new_events = scan(readable)
     except Exception as e:  # 기록 한 파일이 깨져도 지난 숫자는 그대로 둠
         meta.append(("error", "scan failed: %s" % e))
         new_days, new_agents, new_events = {}, {}, {}
+
+    # 규칙이 바뀐 뒤 첫 집계: 기록이 하루 내내 남은 날(가장 이른 날 빼고)은 새 규칙 숫자로 바꿔 씀
+    redo = set()
+    if rules != RULES and new_days:
+        redo = {d for d in new_days if d > min(new_days)}
+        for d in redo:
+            days[d] = {}
+        for key in list(agents):
+            if key.split("|", 1)[0] in redo:
+                del agents[key]
+        rules = RULES
 
     for d, row in new_days.items():
         old = days.setdefault(d, {})
@@ -285,12 +336,15 @@ def main():
         meta.append(("log_from", min(new_days)))
     meta.append(("first_day", min(days) if days else ""))
 
-    write_atomic(STATE, json.dumps({"days": days, "agents": agents, "events": events}, ensure_ascii=False))
+    write_atomic(
+        STATE,
+        json.dumps({"rules": rules, "days": days, "agents": agents, "events": events}, ensure_ascii=False),
+    )
 
-    cols = ["pageviews", "ai_cite", "ai_ref", "ai_crawl"]
-    lines = ["date," + ",".join(cols)]
+    lines = ["date," + ",".join(COLS)]
     for d in sorted(days):
-        lines.append(d + "," + ",".join(str(int(days[d].get(c, 0))) for c in cols))
+        # 새 칸이 생기기 전 날짜(기록이 지워진 날)는 0 이 아니라 빈칸으로 둠: 센 적이 없다는 뜻
+        lines.append(d + "," + ",".join(str(int(days[d][c])) if c in days[d] else "" for c in COLS))
     write_atomic(os.path.join(OUT_DIR, "daily.txt"), "\n".join(lines) + "\n")
 
     lines = ["date,kind,agent,count"]
