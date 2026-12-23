@@ -1,0 +1,80 @@
+/* 자동 생성 파일: 직접 고치지 말고 style.css·pages.css를 고친 뒤 tools/build_light_css.py 실행 */
+/* 버튼·레시피 페이지 (/prompts/…, /recipes/…) 전용. 기본 모양은 style.css의 How to Use 페이지 것을 같이 씀 */
+.page-seo .lang-btn { display: inline-flex; align-items: center; justify-content: center; }
+.page-seo .lang-btn[aria-current="true"] { opacity: 1; border-color: var(--color-border); }
+.page-seo .howto-footer { flex-direction: column; gap: .25rem; }
+
+.crumbs { font-size: .8rem; color: var(--color-text-supporting); margin-bottom: 1.25rem; }
+.crumbs a { color: var(--color-text-secondary); text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
+
+.seo-page h1 { overflow-wrap: anywhere; }
+.seo-page .howto-lead { margin-bottom: 1rem; }
+.seo-how { color: var(--color-text-secondary); font-size: .95rem; max-width: 60ch; }
+.seo-copy-row { margin: 1.25rem 0 0; }
+.copy-btn.done::after { content: " ✓"; }
+
+.seo-block { margin-top: 2.25rem; }
+.seo-block h2, .seo-steps-h { font-size: 1.2rem; margin: 0 0 .75rem; }
+.seo-steps-h { margin-top: 2.25rem; }
+.seo-block p { color: var(--color-text-secondary); }
+.seo-first { padding: 1rem 1.25rem; border: 1px solid var(--color-border); border-radius: var(--radius-container); background: color-mix(in srgb, var(--color-background-card) 82%, transparent); }
+.seo-first p { margin: 0; }
+
+.seo-questions { margin: 0; padding-left: 1.3rem; color: var(--color-text-secondary); }
+.seo-questions li + li { margin-top: .4rem; }
+
+.prompt-text {
+  margin: 0; padding: 1rem 1.1rem; max-height: 26rem; overflow: auto;
+  white-space: pre-wrap; word-break: break-word;
+  font-family: var(--font-family-code); font-size: .82rem; line-height: 1.6; color: var(--color-text-secondary);
+  background: var(--color-background-card); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-element);
+}
+
+.seo-list { list-style: none; margin: 0; padding: 0; }
+.seo-list li { border-bottom: 1px solid var(--color-border-subtle); }
+.seo-list a { display: block; padding: .7rem 0; text-decoration: none; color: var(--color-text-primary); }
+.seo-list a:hover { color: var(--color-on-accent); }
+.seo-list a:hover strong, .seo-list a:hover { text-decoration: underline; text-decoration-color: var(--color-accent); }
+.seo-num { font-family: var(--font-family-code); color: var(--color-text-brand); font-size: .85rem; margin-right: .35rem; }
+.seo-cards small { display: block; color: var(--color-text-supporting); font-size: .85rem; margin-top: .15rem; }
+
+.seo-step h3 { font-size: 1.05rem; margin: 0 0 .4rem; }
+.seo-step h3 a { text-decoration: none; }
+.seo-step h3 a:hover { text-decoration: underline; }
+.seo-step.done::before { content: "✓"; }
+.seo-step-actions { margin: .25rem 0 .75rem; }
+.seo-step .btn { padding: .55rem 1.1rem; font-size: .9rem; }
+.seo-details summary { cursor: pointer; color: var(--color-text-supporting); font-size: .85rem; margin-bottom: .5rem; }
+
+.seo-chips { margin-top: 1.5rem; }
+.seo-chips .recipe-chip { text-decoration: none; }
+
+.seo-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 2.5rem; }
+.seo-pager a { display: block; padding: .9rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-container); text-decoration: none; background: color-mix(in srgb, var(--color-background-card) 82%, transparent); }
+.seo-pager a:hover { border-color: var(--color-border-emphasized); }
+.seo-pager small { display: block; color: var(--color-text-supporting); font-size: .75rem; }
+.seo-pager-next { grid-column: 2; text-align: right; }
+
+.seo-footer-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.2rem; margin-bottom: .5rem; font-size: .85rem; }
+.seo-footer-nav a { color: var(--color-text-secondary); text-decoration: none; }
+.seo-footer-nav a:hover { text-decoration: underline; }
+
+/* 레시피 페이지 예시 결과물 */
+.seo-example { padding: 1rem 1.25rem 1.25rem; border: 1px solid var(--color-border); border-radius: var(--radius-container); background: color-mix(in srgb, var(--color-background-card) 82%, transparent); }
+.seo-example .ex-note { font-size: .85rem; color: var(--color-text-supporting); margin-top: -.25rem; }
+.seo-example h3 { font-size: .9rem; color: var(--color-text-supporting); font-weight: 600; margin: 1rem 0 .35rem; }
+.seo-example .ex-ask p { margin: 0; padding: .65rem .8rem; border: 1px solid var(--color-border-subtle); background: var(--color-background-body); border-radius: var(--radius-inner); }
+.seo-example .ex-result h4 { font-size: .98rem; color: var(--color-text-primary); margin: 1rem 0 .25rem; }
+.seo-example .ex-result p { margin: .2rem 0; }
+.seo-example .ex-result ul { margin: .15rem 0; padding-left: 1.2rem; color: var(--color-text-secondary); }
+.seo-example .ex-result li { margin: .15rem 0; }
+
+/* 예시 결과 모음 (/examples/) */
+.ex-card .eyebrow { margin: 0 0 .35rem; }
+.ex-card h2 a { color: var(--color-text-primary); text-decoration: none; }
+.ex-card h2 a:hover { text-decoration: underline; text-decoration-color: var(--color-accent); }
+.ex-flow { font-size: .85rem; color: var(--color-text-supporting); margin: -.25rem 0 .25rem; }
+.ex-more summary { cursor: pointer; margin-top: .9rem; font-weight: 600; color: var(--color-text-secondary); }
+.ex-actions { margin: 1rem 0 0; }
+.ex-actions .btn { text-decoration: none; padding: .55rem 1.1rem; font-size: .9rem; }

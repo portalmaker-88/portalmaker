@@ -176,6 +176,7 @@
   function frame(now) {
     raf = requestAnimationFrame(frame);
     if (!paced(now)) return;
+    if (document.documentElement.classList.contains('site-light')) { pause(); return; } // 밝은 톤에선 쉼 (js/theme.js)
     const dt = prev ? Math.min(120, now - prev) : 50;
     prev = now;
     if (covered()) { if (resting()) pause(); return; }
@@ -190,6 +191,7 @@
   }
   function play() { if (!raf && !reduceMotion && !document.hidden) { prev = 0; raf = requestAnimationFrame(frame); } }
   function pause() { cancelAnimationFrame(raf); raf = 0; }
+  document.addEventListener('theme:change', play);
 
   setup();
   if (reduceMotion) {
