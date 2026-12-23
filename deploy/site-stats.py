@@ -5,6 +5,10 @@
   /var/www/website/stats/daily.txt   date,pageviews,ai_cite,ai_ref,ai_crawl,bot_search,bot_other
   /var/www/website/stats/agents.txt  date,kind,agent,count
   /var/www/website/stats/meta.txt    key,value  (마지막 집계 시각, 오류 등)
+  /var/www/website/stats/referrers.txt date,category,source,visits
+      유입 경로: 조회수(사람 HTML 조회) 가운데 밖에서 들어온 첫 페이지만 셈 (사이트 안 이동은 뺌)
+      category=검색|AI|SNS|블로그|기타|직접, source=도메인(www.·m. 뗌) 또는 utm_source 값
+      referrer 가 없으면 직접/(direct). 전체 주소·검색어는 남기지 않음
   /var/www/website/stats/events.txt  date,event,type,item,value,count
       사이트 안 기록(js/feedback.js가 /e.txt?e=…로 보냄)
       event=open  value=chatgpt|claude|gemini|perplexity  (AI에서 바로 열기)
@@ -135,6 +139,32 @@ UTM_TOKENS = [
     ("deepseek", "DeepSeek"), ("grok", "Grok"), ("mistral", "Mistral"),
     ("phind", "Phind"), ("wrtn", "뤼튼"), ("kimi", "Kimi"),
 ]
+SELF_HOST = "button.backtohome.kr"
+# 유입 경로 분류: 위에서부터 먼저 맞는 것 (블로그를 검색보다 먼저: blog.naver.com, AI를 먼저: gemini.google.com)
+REF_HOSTS = [("AI", [h for h, _ in AI_REF_HOSTS])] + [
+    ("블로그", ["backtohome.kr", "blog.naver.com", "blog.daum.net", "tistory.com", "brunch.co.kr",
+              "velog.io", "medium.com", "wordpress.com", "blogspot.com", "substack.com", "notion.site"]),
+    ("SNS", ["threads.net", "threads.com", "instagram.com", "facebook.com", "fb.com", "x.com",
+             "twitter.com", "t.co", "reddit.com", "youtube.com", "youtu.be", "kakao.com", "band.us",
+             "linkedin.com", "lnkd.in", "tiktok.com", "pinterest.com", "discord.com", "t.me",
+             "line.me", "cafe.naver.com", "cafe.daum.net", "news.ycombinator.com", "clien.net",
+             "dcinside.com", "fmkorea.com", "okky.kr", "disquiet.io"]),
+    ("검색", ["naver.com", "daum.net", "bing.com", "duckduckgo.com", "yahoo.com", "yahoo.co.jp",
+            "baidu.com", "ecosia.org", "zum.com", "nate.com", "search.brave.com", "yandex.ru",
+            "yandex.com"]),
+]
+# utm_source 값 안의 낱말로 분류 (짧은 이름은 값 전체가 같을 때만)
+REF_TOKENS = [("AI", [t for t, _ in UTM_TOKENS])] + [
+    ("블로그", ["backtohome", "blog", "tistory", "brunch", "velog", "medium", "substack"]),
+    ("SNS", ["threads", "instagram", "facebook", "twitter", "kakao", "band", "youtube", "reddit",
+             "linkedin", "tiktok", "discord", "telegram"]),
+    ("검색", ["google", "naver", "daum", "bing", "duckduckgo", "yahoo"]),
+]
+REF_EXACT = {"x": "SNS", "ig": "SNS", "fb": "SNS", "t.co": "SNS"}
+# 앱에서 열 때의 referrer (android-app://패키지)
+REF_APPS = {"com.google.android.googlequicksearchbox": ("검색", "google.com"),
+            "com.nhn.android.search": ("검색", "naver.com"),
+            "com.kakao.talk": ("SNS", "kakao.com")}
 BOT_RE = re.compile(
     r"bot|crawl|spider|slurp|curl|wget|python|go-http|java/|httpclient|okhttp|"
     r"headless|lighthouse|monitor|uptime|preview|scan|axios|node-fetch|fetch|"
@@ -220,6 +250,36 @@ def ref_source(referer, path):
     return None
 
 
+def referrer(referer, path):
+    """밖에서 들어온 조회면 (분류, 출처), 사이트 안 이동이면 None"""
+    m = re.match(r"([a-z][a-z0-9+.-]*)://([^/:?#]+)", (referer or "").strip().lower())
+    host = m.group(2) if m else ""
+    if host == SELF_HOST:
+        return None
+    q = path.split("?", 1)[1] if "?" in path else ""
+    utm = re.search(r"(?:^|&)utm_source=([^&#]*)", q)
+    utm = re.sub(r"[^a-z0-9._-]", "", (utm.group(1) if utm else "").lower())[:40]
+    if m and m.group(1) == "android-app":
+        cat, src = REF_APPS.get(host, ("기타", host))
+        return cat, utm or src
+    host = re.sub(r"^(www\d*|m|l|lm)\.", "", host)
+    for cat, hosts in REF_HOSTS:
+        if any(host == h or host.endswith("." + h) for h in hosts):
+            return cat, utm or host
+    if re.search(r"(^|\.)google\.[a-z.]+$", host):
+        return "검색", utm or host
+    if host:
+        return "기타", utm or host
+    if utm:
+        if utm in REF_EXACT:
+            return REF_EXACT[utm], utm
+        for cat, tokens in REF_TOKENS:
+            if any(t in utm for t in tokens):
+                return cat, utm
+        return "기타", utm
+    return "직접", "(direct)"
+
+
 def open_log(path):
     if path.endswith(".gz"):
         return gzip.open(path, "rt", encoding="utf-8", errors="replace")
@@ -230,6 +290,7 @@ def scan(paths):
     days = {}  # date -> {"pageviews":n, ...}
     agents = {}  # (date, kind, agent) -> n
     events = {}  # (date, event, type, item, value) -> n
+    refs = {}  # (date, category, source) -> n
 
     def bump(d, key, kind=None, agent=None):
         row = days.setdefault(d, {c: 0 for c in COLS})
@@ -281,10 +342,14 @@ def scan(paths):
                 if method != "GET" or status not in (200, 304) or not is_page(req):
                     continue
                 bump(d, "pageviews")
+                r = referrer(referer, req)
+                if r:
+                    k = (d,) + r
+                    refs[k] = refs.get(k, 0) + 1
                 src = ref_source(referer, req)
                 if src:
                     bump(d, "ai_ref", "ref", src)
-    return days, agents, events
+    return days, agents, events, refs
 
 
 def load_state():
@@ -292,9 +357,9 @@ def load_state():
         with open(STATE, encoding="utf-8") as f:
             data = json.load(f)
         return (data.get("days", {}), data.get("agents", {}), data.get("events", {}),
-                int(data.get("rules", 1)))
+                data.get("refs", {}), int(data.get("rules", 1)))
     except (OSError, ValueError):
-        return {}, {}, {}, RULES
+        return {}, {}, {}, {}, RULES
 
 
 def write_atomic(path, text):
@@ -315,12 +380,12 @@ def main():
     if not readable:
         meta.append(("error", "cannot read nginx logs: " + LOG_GLOB))
 
-    days, agents, events, rules = load_state()
+    days, agents, events, refs, rules = load_state()
     try:
-        new_days, new_agents, new_events = scan(readable)
+        new_days, new_agents, new_events, new_refs = scan(readable)
     except Exception as e:  # 기록 한 파일이 깨져도 지난 숫자는 그대로 둠
         meta.append(("error", "scan failed: %s" % e))
-        new_days, new_agents, new_events = {}, {}, {}
+        new_days, new_agents, new_events, new_refs = {}, {}, {}, {}
 
     # 규칙이 바뀐 뒤 첫 집계: 기록이 하루 내내 남은 날(가장 이른 날 빼고)은 새 규칙 숫자로 바꿔 씀
     redo = set()
@@ -343,6 +408,13 @@ def main():
     for (d, ev, typ, n, val), v in new_events.items():
         key = "%s|%s|%s|%d|%s" % (d, ev, typ, n, val)
         events[key] = max(int(events.get(key, 0)), v)
+    # 유입 경로: 기록이 하루 내내 남은 날은 새로 센 숫자로 덮어씀, 기록이 중간부터인 가장 이른 날은 큰 값
+    if new_days:
+        full = {d for d in new_days if d > min(new_days)}
+        refs = {k: v for k, v in refs.items() if k.split("|", 1)[0] not in full}
+    for (d, cat, src), v in new_refs.items():
+        key = "%s|%s|%s" % (d, cat, src)
+        refs[key] = max(int(refs.get(key, 0)), v)
 
     if new_days:
         meta.append(("log_from", min(new_days)))
@@ -350,7 +422,8 @@ def main():
 
     write_atomic(
         STATE,
-        json.dumps({"rules": rules, "days": days, "agents": agents, "events": events}, ensure_ascii=False),
+        json.dumps({"rules": rules, "days": days, "agents": agents, "events": events, "refs": refs},
+                   ensure_ascii=False),
     )
 
     lines = ["date," + ",".join(COLS)]
@@ -370,6 +443,12 @@ def main():
         d, ev, typ, n, val = key.split("|")
         lines.append("%s,%s,%s,%s,%s,%d" % (d, ev, typ, n, val, int(events[key])))
     write_atomic(os.path.join(OUT_DIR, "events.txt"), "\n".join(lines) + "\n")
+
+    lines = ["date,category,source,visits"]
+    for key in sorted(refs):
+        d, cat, src = key.split("|", 2)
+        lines.append("%s,%s,%s,%d" % (d, cat, src.replace(",", " "), int(refs[key])))
+    write_atomic(os.path.join(OUT_DIR, "referrers.txt"), "\n".join(lines) + "\n")
 
     write_atomic(
         os.path.join(OUT_DIR, "meta.txt"),
