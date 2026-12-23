@@ -112,7 +112,15 @@
         btn.classList.add('done');
         if (window.Feedback) window.Feedback.remember(item(btn));
         var step = btn.closest('.seo-step');
+        // 서버 기록: 레시피 페이지에서 단계 첫 복사·모든 단계 완료 (대시보드 events 탭)
+        if (step && recipeNo && window.Feedback && !step.classList.contains('done')) {
+          window.Feedback.log({ e: 'step', t: 'r', n: +recipeNo, v: 'copy' });
+          step.classList.add('done');
+          var all = document.querySelectorAll('.seo-step');
+          if (all.length && document.querySelectorAll('.seo-step.done').length === all.length) window.Feedback.log({ e: 'done', t: 'r', n: +recipeNo, v: 'done' });
+        }
         if (step) step.classList.add('done');
+        if (window.Feedback) window.Feedback.log({ e: 'copy', t: 'b', n: parseInt(btn.getAttribute('data-n'), 10), v: 'page' });
         if (window.gtag) gtag('event', 'button_copy', {
           button_number: parseInt(btn.getAttribute('data-n'), 10),
           source: btn.getAttribute('data-source') || 'page',

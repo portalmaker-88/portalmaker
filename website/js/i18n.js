@@ -226,6 +226,12 @@
     return ok;
   }
 
+  // 서버 기록용 복사 위치 (deploy/site-stats.py가 받는 값만)
+  function copySrc(source) {
+    var s = source || 'tile';
+    return s === 'tile' || s === 'preview' || s === 'runner' ? s : 'other';
+  }
+
   function copy(text) {
     if (navigator.clipboard && window.isSecureContext) {
       return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallbackCopy(text); });
@@ -246,6 +252,8 @@
         setTimeout(function () { tile.classList.remove('copied'); }, 600);
         // 구글 애널리틱스: 몇 번 버튼이 복사됐는지 기록
         if (window.gtag) gtag('event', 'button_copy', { button_number: tiles.indexOf(tile) + 1, source: source || 'tile' });
+        // 서버 기록(대시보드 events 탭): 몇 번 버튼을 어디서 복사했는지
+        if (window.Feedback) window.Feedback.log({ e: 'copy', t: 'b', n: tiles.indexOf(tile) + 1, v: copySrc(source) });
       }
       return ok;
     });
