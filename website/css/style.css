@@ -1203,3 +1203,35 @@ button.dd-card:focus-visible .dd-front { outline: var(--focus-ring); outline-off
   .sp-write { align-self: stretch; }
 }
 .sp-site { margin-top: 0; display: inline-flex; align-items: center; text-decoration: none; }
+
+/* ===== 2026-12 첫 화면 점 조형 · 제목 · 바탕 톤 (js/dots-hero.js, js/theme.js) ===== */
+/* 제목: 그리는 모션 없이 꽉 찬 글자. viewBox를 글자 크기에 맞춰(main.js 아래 스크립트) 폭에 따라 늘고 줄어서 잘리지 않음 */
+.hero-brand .brand-solid { display: block; width: 100%; max-width: 640px; height: auto; overflow: visible; }
+.brand-solid text { font-family: "Noto Sans KR", var(--font-family-body); font-weight: 800; font-size: 100px; letter-spacing: -1px; }
+.brand-solid .b1 { fill: var(--color-text-primary); }
+.brand-solid .b2 { fill: var(--color-accent); }
+/* 휴대폰 세로 화면: 한 줄 소개 아래에 점 조형 자리를 따로 둠 (글자와 겹치지 않게) */
+.dots-slot { display: none; }
+@media (max-width: 699px) and (orientation: portrait) {
+  .dots-slot { display: block; height: 42svh; min-height: 260px; margin: .25rem 0 1rem; pointer-events: none; }
+}
+/* 헤더 해/달 버튼 */
+.theme-btn {
+  display: flex; align-items: center; justify-content: center; flex: none;
+  width: 40px; height: 36px; padding: 0; margin-right: 2px;
+  border: 1px solid var(--color-border); border-radius: var(--radius-element);
+  background: none; color: var(--color-text-primary); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.theme-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.theme-btn .i-moon { display: none; }
+.site-light .theme-btn .i-sun { display: none; }
+.site-light .theme-btn .i-moon { display: block; }
+.theme-btn:hover { background: var(--color-overlay-hover); }
+.theme-btn:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+@media (max-width: 380px) { .theme-btn { width: 34px; } }
+/* 밝은 톤에선 바탕 흐름 모션을 숨김 */
+.site-light .flow-bg { display: none; }
+.page-seo .header-inner > .theme-btn { margin-left: auto; margin-right: 8px; }
+/* 해/달 버튼이 들어가면서 헤더가 좁아짐: 460px 이하에선 레시피·예시 글자를 숨기고 아이콘만 */
+@media (max-width: 460px) { .recipes-btn span, .examples-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); } .recipes-btn, .examples-btn { padding: 0 9px; } }

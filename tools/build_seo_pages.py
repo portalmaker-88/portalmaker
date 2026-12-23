@@ -287,8 +287,9 @@ def page(lang, path, title, desc, body, ld=(), og_type="article", scripts=()):
   <link rel="icon" href="/assets/favicon-32.png?v=dev" type="image/png" sizes="32x32">
   <link rel="icon" href="/assets/favicon.svg?v=dev" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=dev">
-  <link rel="stylesheet" href="/css/style.css?v=dev">
-  <link rel="stylesheet" href="/css/pages.css?v=dev">
+  <link rel="stylesheet" href="/css/style.css?v=dev" data-theme-css>
+  <link rel="stylesheet" href="/css/pages.css?v=dev" data-theme-css>
+  <script src="/js/theme.js?v=dev"></script>
   {ld_html}
   <!-- Google Analytics (방문자 통계) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-PKL37FCS8F"></script>
@@ -309,6 +310,7 @@ def page(lang, path, title, desc, body, ld=(), og_type="article", scripts=()):
   <header class="site-header">
     <div class="container header-inner">
       <a class="logo" href="/" aria-label="{t['home']}">{LOGO_SVG}</a>
+      <button type="button" class="theme-btn" id="theme-btn" aria-label="밝게 보기" aria-pressed="false" title="밝게 / 어둡게"><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
       <nav class="lang-switch" aria-label="{t['langLabel']}">
         {lang_links[0]}
         {lang_links[1]}
