@@ -36,6 +36,8 @@ AI 수집(ai_crawl): AI 회사의 수집 봇(학습·검색 색인)이 다녀간
   agents.txt 에 kind=search 로 남습니다. 네이버(Yeti)·다음 봇처럼 이름에 bot 이 없는 봇도 여기로 셉니다.
 기타 봇(bot_other): 그 밖에 봇·수집 프로그램으로 보이는 접속이 페이지를 연 횟수 (이름은 남기지 않음).
 조회수에는 둘 다 넣지 않습니다.
+같은 브라우저 최다(top_ua_views): 그날 조회수 가운데 가장 많이 나온 브라우저 이름(User-Agent) 하나가 차지한 횟수.
+  조회수와 거의 같으면 한 기기나 프로그램이 몰아서 연 것입니다. 브라우저 이름 자체는 남기지 않습니다.
 
 세는 규칙을 바꾸면 RULES 숫자를 올립니다. 올린 뒤 첫 집계에서, 접속 기록이 하루 내내 남아 있는 날은
 max 대신 새 규칙의 숫자로 바꿔 씁니다 (기록이 없는 지난 날짜는 그대로 둡니다).
@@ -185,7 +187,7 @@ EVENT_OK = {
     "step": {"copy"},  # 레시피 단계 첫 복사 (t=r, n=레시피)
     "done": {"done"},  # 레시피 완주 (t=r, n=레시피)
 }
-COLS = ["pageviews", "ai_cite", "ai_ref", "ai_crawl", "bot_search", "bot_other"]
+COLS = ["pageviews", "ai_cite", "ai_ref", "ai_crawl", "bot_search", "bot_other", "top_ua_views"]
 REQ_JOBS = {"biz", "mkt", "pm", "sales", "hr", "ops", "data", "office", "etc"}
 
 
@@ -291,6 +293,7 @@ def scan(paths):
     agents = {}  # (date, kind, agent) -> n
     events = {}  # (date, event, type, item, value) -> n
     refs = {}  # (date, category, source) -> n
+    uas = {}  # date -> {user-agent: 조회수} (메모리에서만 쓰고 저장하지 않음)
 
     def bump(d, key, kind=None, agent=None):
         row = days.setdefault(d, {c: 0 for c in COLS})
@@ -342,6 +345,8 @@ def scan(paths):
                 if method != "GET" or status not in (200, 304) or not is_page(req):
                     continue
                 bump(d, "pageviews")
+                per = uas.setdefault(d, {})
+                per[ua] = per.get(ua, 0) + 1
                 r = referrer(referer, req)
                 if r:
                     k = (d,) + r
@@ -349,6 +354,8 @@ def scan(paths):
                 src = ref_source(referer, req)
                 if src:
                     bump(d, "ai_ref", "ref", src)
+    for d, per in uas.items():
+        days[d]["top_ua_views"] = max(per.values())
     return days, agents, events, refs
 
 
