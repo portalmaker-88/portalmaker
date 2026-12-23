@@ -300,6 +300,10 @@
     var r = detail(no);
     var total = r ? r.steps.length : 0;
     var complete = !!r && r.steps.every(function (x) { return p.d.indexOf(x.si) >= 0; });
+    if (first && window.Feedback) { // 서버 기록: 레시피 단계 복사·완주 (대시보드 events 탭)
+      window.Feedback.log({ e: 'step', t: 'r', n: no, v: 'copy' });
+      if (complete) window.Feedback.log({ e: 'done', t: 'r', n: no, v: 'done' });
+    }
     if (first && window.gtag) {
       gtag('event', 'recipe_step_copy', { recipe_number: no, step: si, steps_total: total, source: source || 'panel' });
       if (complete) gtag('event', 'recipe_complete', { recipe_number: no, source: source || 'panel' });

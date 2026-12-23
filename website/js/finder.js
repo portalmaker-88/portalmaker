@@ -132,6 +132,8 @@
   }
   function pad(n) { return n < 10 ? '0' + n : String(n); }
   function track(name, params) { if (window.gtag) gtag('event', name, params || {}); }
+  // 서버 기록 (js/feedback.js → /e.txt → deploy/site-stats.py → 대시보드 events 탭). 숫자와 짧은 값만
+  function srv(params) { if (window.Feedback) window.Feedback.log(params); }
   function remember(type, n, name) { if (window.Feedback) window.Feedback.remember({ t: type, n: n, name: name }); }
 
   // 프롬프트에서 첫 줄(하는 일), AI가 물어볼 질문, 결과물 설명을 뽑음 (tools/build_seo_pages.py와 같은 규칙)
@@ -344,6 +346,7 @@
     return app.copyText(window.Personas.apply(x.prompt, persona)).then(function (ok) {
       if (ok) app.toast(t().copied);
       if (ok) track('button_copy', { button_number: n, source: source, persona: persona });
+      if (ok) srv({ e: 'copy', t: 'b', n: n, v: source === 'preview' || source === 'runner' ? source : 'other' });
       return ok;
     });
   }
@@ -486,6 +489,7 @@
     if (!chipTerms && q.length >= 2) {
       logTimer = setTimeout(function () {
         track('search', { search_term: q.slice(0, 80), recipe_results: recipes.length, button_results: buttons.length });
+        srv({ e: 'srch', t: 'q', n: 1, v: recipes.length + buttons.length ? 'hit' : 'zero' }); // 검색어는 보내지 않음
       }, 1200);
     }
   }
@@ -748,6 +752,7 @@
       remember('r', r.no, r.name);
       app.toast(tx.copiedAll);
       btn.textContent = tx.copiedAll;
+      srv({ e: 'copy', t: 'r', n: r.no, v: 'all' });
       track('recipe_copy_all', { recipe_number: r.no, steps_total: r.steps.length, personas: window.Personas ? window.Personas.stepCount(r.no) : 0 });
     });
   }

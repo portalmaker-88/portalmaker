@@ -14,6 +14,11 @@
       event=draw  type=b, item=첫 버튼, value=reveal|copy           (오늘의 버튼 뽑기)
       event=persona type=b, item=버튼, value=인물 id               (인물 카드)
       event=sup   type=s, item=1(첫 화면)|2(공고 페이지), value=copy|orig  (지원사업 공고로 신청서 쓰기)
+      event=copy  type=b, item=버튼, value=tile|preview|runner|page|other  (버튼 복사, 어디서)
+                  type=r, item=레시피, value=all                       (레시피 한 번에 복사)
+      event=srch  type=q, item=1, value=hit|zero   (검색 결과 있음/없음, 검색어는 남기지 않음)
+      event=step  type=r, item=레시피, value=copy  (레시피 단계 첫 복사)
+      event=done  type=r, item=레시피, value=done  (레시피 모든 단계 완료)
 구글 시트 'BUTTON 방문 통계 DB' 가 IMPORTDATA 로 이 파일들을 읽고, 대시보드가 그 시트를 읽습니다.
 
 Nginx 기록은 14일만 남으므로, 지난 날짜 숫자는 상태 파일(~/.local/share/portalmaker-stats/daily.json)에
@@ -144,6 +149,11 @@ EVENT_OK = {
     "draw": {"reveal", "copy"},  # 오늘의 버튼 뽑기 (js/daily.js), item = 뽑힌 첫 버튼
     "persona": {"boss", "kid", "investor", "customer", "rival", "newbie", "ceo", "legal"},  # 인물 카드 고름 (js/personas.js)
     "sup": {"copy", "orig"},  # 지원사업 공고 (js/support.js): 신청서 프롬프트 복사 / 공고 원문 열기. item 1=첫 화면 2=공고 페이지
+    # 2026-12-23 정기 개선 1회차: 핵심 행동도 서버에서 셈 (GA4 이벤트는 그대로 둠)
+    "copy": {"tile", "preview", "runner", "page", "all", "other"},  # 버튼 복사(t=b, 어디서) / 레시피 한 번에 복사(t=r, v=all)
+    "srch": {"hit", "zero"},  # 검색: 결과가 있었는지 없었는지만 (검색어는 보내지 않음). t=q, n=1
+    "step": {"copy"},  # 레시피 단계 첫 복사 (t=r, n=레시피)
+    "done": {"done"},  # 레시피 완주 (t=r, n=레시피)
 }
 COLS = ["pageviews", "ai_cite", "ai_ref", "ai_crawl", "bot_search", "bot_other"]
 REQ_JOBS = {"biz", "mkt", "pm", "sales", "hr", "ops", "data", "office", "etc"}
@@ -162,6 +172,8 @@ def parse_event(req):
         return None
     if ev == "req":
         return (ev, typ, 0, val) if typ in REQ_JOBS else None
+    if ev == "srch":
+        return (ev, "q", 1, val) if typ == "q" else None
     if typ not in ("b", "r", "s"):  # s = 지원사업 공고 (open, fb 도 s 로 옴)
         return None
     try:
