@@ -34,7 +34,7 @@
 .seo-list { list-style: none; margin: 0; padding: 0; }
 .seo-list li { border-bottom: 1px solid var(--color-border-subtle); }
 .seo-list a { display: block; padding: .7rem 0; text-decoration: none; color: var(--color-text-primary); }
-.seo-list a:hover { color: var(--color-on-accent); }
+.seo-list a:hover { color: var(--color-text-primary); }
 .seo-list a:hover strong, .seo-list a:hover { text-decoration: underline; text-decoration-color: var(--color-accent); }
 .seo-num { font-family: var(--font-family-code); color: var(--color-text-brand); font-size: .85rem; margin-right: .35rem; }
 .seo-cards small { display: block; color: var(--color-text-supporting); font-size: .85rem; margin-top: .15rem; }

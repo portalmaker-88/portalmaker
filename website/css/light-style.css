@@ -248,7 +248,7 @@ p { margin: 0 0 1rem; }
   -webkit-tap-highlight-color: transparent;
 }
 .scroll-cue svg { width: 18px; height: 18px; animation: cue-bob 1.8s ease-in-out .6s 3;  /* 세 번만 움직이고 멈춤 */ }
-.scroll-cue:hover { color: var(--color-on-accent); }
+.scroll-cue:hover { color: var(--color-text-primary); }
 .scroll-cue:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 @keyframes cue-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
 .hero .hero-actions { justify-content: flex-start; margin-top: 1.5rem; }
@@ -349,7 +349,7 @@ html:has(.button-page) .google-auto-placed { scroll-snap-align: center; }
   box-shadow: inset 0 0 0 1px rgba(29, 27, 24, .22);
   opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard);
 }
-.tile:hover { background: linear-gradient(180deg, #2a2924, #181816); }
+.tile:hover { background: linear-gradient(180deg, #f6f1e8, #fbf8f2); }
 .tile:hover::before { opacity: 1; }
 .tile:hover .tile-num, .tile:focus-visible .tile-num { color: var(--color-text-brand); }
 .tile:active {
@@ -403,7 +403,7 @@ html:has(.button-page) .google-auto-placed { scroll-snap-align: center; }
   transition: color var(--duration-fast), border-color var(--duration-fast), background-color var(--duration-fast);
 }
 .page-dots a:hover { color: var(--color-text-primary); border-color: var(--color-border-emphasized); }
-.page-dots a[aria-current="true"] { color: var(--color-on-accent); border-color: var(--color-accent); background: var(--color-accent-muted); }
+.page-dots a[aria-current="true"] { color: var(--color-text-primary); border-color: var(--color-accent); background: var(--color-accent-muted); }
 .page-dots a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 
 /* ===== 푸터 (마지막 버튼 화면 맨 아래) ===== */
@@ -621,7 +621,7 @@ html[lang="en"] [data-lang-block="ko"], html:not([lang="en"]) [data-lang-block="
 .howto .eyebrow { font-family: var(--font-family-code); font-size: .8rem; font-weight: 400; letter-spacing: .08em; color: var(--color-text-supporting); margin-bottom: .6rem; }
 .howto h1 { font-family: "Noto Sans KR", var(--font-family-body); font-weight: 800; font-size: clamp(2rem, 7vw, 3.25rem); line-height: 1.1; }
 .howto-lead { color: var(--color-text-secondary); font-size: 1.05rem; max-width: 46ch; margin-bottom: 2.5rem; }
-.howto strong { color: var(--color-on-accent); }
+.howto strong { color: var(--color-text-primary); }
 
 /* 단계: 왼쪽에 큰 번호, 카드처럼 살짝 비치는 바탕 */
 .howto-steps { list-style: none; margin: 0; padding: 0; counter-reset: howto; display: grid; gap: 14px; }
