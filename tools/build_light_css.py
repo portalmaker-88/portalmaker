@@ -22,6 +22,8 @@ HEX = {
     "#1f1e1c": "#ddd5c5", "#3a3833": "#cbc1ad", "#2a2927": "#d8d0c0", "#ece6da": "#1d1b18",
     "#cfc8bb": "#3f3a33", "#8f897d": "#776f62", "#2a1d1b": "#ecd5cb", "#ffd9cf": "#8a2a1f",
     "#fff2d0": "#2a2620", "#ffeec8": "#5a4a2a", "#ffd796": "#8a5a10",
+    # 버튼 타일 마우스 오버 (어두운 톤에선 살짝 밝아짐 → 밝은 톤에선 더 하얘짐)
+    "#2a2924": "#f6f1e8", "#181816": "#fbf8f2",
 }
 
 
@@ -35,6 +37,9 @@ def lighten(css: str) -> str:
     css = re.sub(r"rgba\(\s*(?:0|20)\s*,\s*(?:0|20)\s*,\s*(?:0|19)\s*,\s*([.\d]+)\)",
                  lambda m: f"rgba(70, 55, 35, {float(m.group(1)) * 0.35:.3f})", css)
     css = css.replace("color-scheme: dark", "color-scheme: light")
+    # 어두운 톤에서 "가장 밝은 글씨"로 흰색(--color-on-accent)을 쓴 곳: 빨간 바탕이 아니면 밝은 톤에선 짙은 글씨로
+    for sel in (".scroll-cue:hover", '.page-dots a[aria-current="true"]', ".howto strong", ".seo-list a:hover"):
+        css = re.sub(r"(" + re.escape(sel) + r"\s*\{[^}]*?)var\(--color-on-accent\)", r"\1var(--color-text-primary)", css)
     head = "/* 자동 생성 파일: 직접 고치지 말고 style.css·pages.css를 고친 뒤 tools/build_light_css.py 실행 */\n"
     return head + css
 
