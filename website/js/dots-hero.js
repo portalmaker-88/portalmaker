@@ -116,8 +116,8 @@
     if (intro >= 1 && now - last < 1000 / 30 - 2) return; // 다 그려진 뒤엔 30fps
     last = now;
     yawOff += yawVel; yawVel *= .94;
-    render(reduce ? 8 : t + 4, intro < 1 ? intro : 2);
-    if (reduce) running = false;
+    // 동작 줄이기 설정(윈도우 애니메이션 효과 끔 등)이어도 멈추지 않음: 그려지는 과정은 건너뛰고 절반 속도로 천천히 돎 (사용자 요청 2026-12-24)
+    render(reduce ? 4 + t * 0.5 : t + 4, intro < 1 ? intro : 2);
   }
   function go() { if (!running && visible && !document.hidden && !resting()) { running = true; last = 0; requestAnimationFrame(frame); } }
   function stop() { running = false; }
