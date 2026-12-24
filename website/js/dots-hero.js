@@ -130,7 +130,11 @@
   cv.addEventListener('pointerdown', (e) => { dragX = e.clientX; });
   addEventListener('pointermove', (e) => { if (dragX == null) return; const d = e.clientX - dragX; dragX = e.clientX; yawOff += d * .006; yawVel = d * .002; });
   addEventListener('pointerup', () => { dragX = null; });
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(size, 150); });
+  // 크기는 캔버스가 실제로 그려진 크기를 따라감. 밝은 톤 CSS(js/theme.js가 바꿔 끼움)가 이 스크립트보다 늦게 적용되면
+  // 처음 잰 크기가 기본값(300×150)이라 PC에서 점 조형이 멈춘 듯 작게 보였음 → 크기가 바뀔 때마다 다시 잼
+  let rt; const resize = () => { clearTimeout(rt); rt = setTimeout(() => { size(); if (!running && W > 1) render(((performance.now() - start) / 1000) + 4, 2); go(); }, 120); };
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(cv); else addEventListener('resize', resize);
+  addEventListener('load', resize);
   size(); go();
   if (document.fonts) document.fonts.ready.then(layout);
   setTimeout(layout, 600); // 언어가 바뀌어 글 길이가 달라진 뒤 다시 맞춤
