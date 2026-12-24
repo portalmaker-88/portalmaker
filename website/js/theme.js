@@ -1,6 +1,6 @@
 // 바탕 톤: 어둡게 / 밝게 (2026-12)
 // - <head>에서 스타일시트 바로 다음에 불러옴. 그래서 첫 화면이 그려지기 전에 톤이 정해짐
-// - 고른 값은 localStorage 'site-theme'에 저장. 아직 안 골랐으면 기기의 다크 모드 설정을 따름
+// - 고른 값은 localStorage 'site-theme'에 저장. 아직 안 골랐으면 밝은 톤
 // - 밝은 톤 CSS(css/light-*.css)는 tools/build_light_css.py 가 style.css·pages.css에서 만들어 둔 것.
 //   data-theme-css 가 붙은 <link>의 주소만 style.css ↔ light-style.css 로 바꿔 끼움 (?v= 값은 그대로)
 // - 헤더의 #theme-btn(해/달)을 누르면 바로 바뀌고, 'theme:change' 이벤트를 보냄 (점 조형·흐름 배경이 받음)
@@ -10,7 +10,7 @@
   function pick() {
     var t = saved();
     if (t === 'light' || t === 'dark') return t;
-    return window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    return 'light'; // 처음 오는 사람은 밝은 톤 (사용자 결정 2026-12-24, 기기 다크 모드 설정과 상관없이)
   }
   function swap(light) {
     var links = document.querySelectorAll('link[data-theme-css]');
