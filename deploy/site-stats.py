@@ -2,7 +2,7 @@
 """서버에서 auto-update.sh 가 10분마다 실행: Nginx 접속 기록으로 날짜별 조회수와 AI 인용 횟수를 셉니다.
 
 결과(공개, 숫자만 담김):
-  /var/www/website/stats/daily.txt   date,pageviews,ai_cite,ai_ref,ai_crawl,bot_search,bot_other
+  /var/www/website/stats/daily.txt   date,pageviews,ai_cite,ai_ref,ai_crawl,bot_search,bot_other,top_ua_views,js_views,ad_views
   /var/www/website/stats/agents.txt  date,kind,agent,count
   /var/www/website/stats/meta.txt    key,value  (마지막 집계 시각, 오류 등)
   /var/www/website/stats/referrers.txt date,category,source,visits
@@ -23,6 +23,7 @@
       event=srch  type=q, item=1, value=hit|zero   (검색 결과 있음/없음, 검색어는 남기지 않음)
       event=step  type=r, item=레시피, value=copy  (레시피 단계 첫 복사)
       event=done  type=r, item=레시피, value=done  (레시피 모든 단계 완료)
+      event=pv    type=p, item=화면 종류(1~7), value=ad|adnone|noads  (화면 실행 + 광고 상태)
 구글 시트 'BUTTON 방문 통계 DB' 가 IMPORTDATA 로 이 파일들을 읽고, 대시보드가 그 시트를 읽습니다.
 
 Nginx 기록은 14일만 남으므로, 지난 날짜 숫자는 상태 파일(~/.local/share/portalmaker-stats/daily.json)에
@@ -38,6 +39,10 @@ AI 수집(ai_crawl): AI 회사의 수집 봇(학습·검색 색인)이 다녀간
 조회수에는 둘 다 넣지 않습니다.
 같은 브라우저 최다(top_ua_views): 그날 조회수 가운데 가장 많이 나온 브라우저 이름(User-Agent) 하나가 차지한 횟수.
   조회수와 거의 같으면 한 기기나 프로그램이 몰아서 연 것입니다. 브라우저 이름 자체는 남기지 않습니다.
+화면 실행(js_views): 자바스크립트가 실제로 돈 화면 수 (js/ad-check.js 가 /e.txt?e=pv 로 보냄, 2026-12-27부터).
+  자바스크립트를 안 돌리는 봇은 빠지므로 조회수보다 사람 수에 가깝고, 애드센스 페이지뷰와 견줄 수 있음.
+광고 채워짐(ad_views): 그 가운데 광고가 하나 이상 채워진 화면 수. events.txt 의 pv 줄에 noads(광고 스크립트
+  안 돎)·adnone(돌았지만 빈 광고)도 따로 남음.
 
 세는 규칙을 바꾸면 RULES 숫자를 올립니다. 올린 뒤 첫 집계에서, 접속 기록이 하루 내내 남아 있는 날은
 max 대신 새 규칙의 숫자로 바꿔 씁니다 (기록이 없는 지난 날짜는 그대로 둡니다).
@@ -186,8 +191,11 @@ EVENT_OK = {
     "srch": {"hit", "zero"},  # 검색: 결과가 있었는지 없었는지만 (검색어는 보내지 않음). t=q, n=1
     "step": {"copy"},  # 레시피 단계 첫 복사 (t=r, n=레시피)
     "done": {"done"},  # 레시피 완주 (t=r, n=레시피)
+    # 2026-12-27 수익화 점검: 자바스크립트가 실제로 돈 화면 + 광고 상태 (js/ad-check.js)
+    "pv": {"ad", "adnone", "noads"},  # t=p, n=화면 종류 1홈 2프롬프트 3레시피 4예시 5지원사업 6사용법 7그밖
 }
-COLS = ["pageviews", "ai_cite", "ai_ref", "ai_crawl", "bot_search", "bot_other", "top_ua_views"]
+COLS = ["pageviews", "ai_cite", "ai_ref", "ai_crawl", "bot_search", "bot_other", "top_ua_views",
+        "js_views", "ad_views"]
 REQ_JOBS = {"biz", "mkt", "pm", "sales", "hr", "ops", "data", "office", "etc"}
 
 
@@ -206,6 +214,9 @@ def parse_event(req):
         return (ev, typ, 0, val) if typ in REQ_JOBS else None
     if ev == "srch":
         return (ev, "q", 1, val) if typ == "q" else None
+    if ev == "pv":
+        n = q.get("n", "")
+        return (ev, "p", int(n), val) if typ == "p" and n in tuple("1234567") else None
     if typ not in ("b", "r", "s"):  # s = 지원사업 공고 (open, fb 도 s 로 옴)
         return None
     try:
@@ -356,6 +367,12 @@ def scan(paths):
                     bump(d, "ai_ref", "ref", src)
     for d, per in uas.items():
         days[d]["top_ua_views"] = max(per.values())
+    for (d, ev, typ, n, val), v in events.items():
+        if ev == "pv":
+            row = days.setdefault(d, {c: 0 for c in COLS})
+            row["js_views"] += v
+            if val == "ad":
+                row["ad_views"] += v
     return days, agents, events, refs
 
 
