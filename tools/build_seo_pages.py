@@ -290,6 +290,7 @@ def page(lang, path, title, desc, body, ld=(), og_type="article", scripts=()):
   <link rel="stylesheet" href="/css/style.css?v=dev" data-theme-css>
   <link rel="stylesheet" href="/css/pages.css?v=dev" data-theme-css>
   <script src="/js/theme.js?v=dev"></script>
+  <script src="/js/ad-check.js?v=dev" defer></script>
   {ld_html}
   <!-- Google Analytics (방문자 통계) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-PKL37FCS8F"></script>
