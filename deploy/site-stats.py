@@ -400,6 +400,9 @@ def main():
     meta = [("updated_kst", now)]
 
     paths = sorted(glob.glob(LOG_GLOB))
+    # 기록 회전 중에는 access.log.2 와 압축 중인 access.log.2.gz 가 함께 있어 같은 줄을 두 번 셀 수 있음:
+    # 압축 안 된 쪽만 읽음
+    paths = [p for p in paths if not (p.endswith(".gz") and p[:-3] in paths)]
     readable = [p for p in paths if os.access(p, os.R_OK)]
     if not readable:
         meta.append(("error", "cannot read nginx logs: " + LOG_GLOB))
@@ -422,6 +425,15 @@ def main():
                 del agents[key]
         rules = RULES
 
+    # 기록이 하루 내내 남은 날(가장 이른 날 빼고)은 매번 새로 센 숫자로 덮어씀. 한 번 잘못 센 숫자
+    # (예: 회전 중 두 번 읽음)가 '큰 값 남기기' 때문에 굳어 버리지 않게 함. 가장 이른 날만 큰 값을 남김
+    full = {d for d in new_days if d > min(new_days)} if new_days else set()
+    if full:
+        for d in full:
+            days[d] = {}
+        agents = {k: v for k, v in agents.items() if k.split("|", 1)[0] not in full}
+        events = {k: v for k, v in events.items() if k.split("|", 1)[0] not in full}
+
     for d, row in new_days.items():
         old = days.setdefault(d, {})
         for k, v in row.items():
@@ -433,8 +445,7 @@ def main():
         key = "%s|%s|%s|%d|%s" % (d, ev, typ, n, val)
         events[key] = max(int(events.get(key, 0)), v)
     # 유입 경로: 기록이 하루 내내 남은 날은 새로 센 숫자로 덮어씀, 기록이 중간부터인 가장 이른 날은 큰 값
-    if new_days:
-        full = {d for d in new_days if d > min(new_days)}
+    if full:
         refs = {k: v for k, v in refs.items() if k.split("|", 1)[0] not in full}
     for (d, cat, src), v in new_refs.items():
         key = "%s|%s|%s" % (d, cat, src)
