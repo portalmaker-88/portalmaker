@@ -13,8 +13,8 @@
   var CACHE_KEY = 'sheet-recipes';
 
   var TEXT = {
-    ko: { title: '버튼 레시피', intro: '번호를 위에서부터 차례로 누르면 프롬프트가 복사돼요. 같은 AI 대화에 이어서 붙여넣고, AI가 질문하면 답한 뒤 다음 번호로 넘어가세요.', all: '전체', filters: '카테고리', input: '답변', open: '버튼 레시피 열기', close: '버튼 레시피 닫기', tab: '레시피', copy: '버튼 {n} 프롬프트 복사', share: '공유', shareLabel: '레시피 {n} 공유하기', linkCopied: '레시피 링크를 복사했어요', linkFail: '링크를 복사하지 못했어요', start: '▶ 단계별로 진행하기', resume: '▶ 이어서 하기 ({a}/{b})' },
-    en: { title: 'Button Recipes', intro: 'Tap the numbers from top to bottom to copy each prompt and paste it into the same AI chat. When the AI asks questions, answer them, then move to the next number.', all: 'All', filters: 'Categories', input: 'Answer', open: 'Open button recipes', close: 'Close button recipes', tab: 'RECIPES', copy: 'Copy button {n} prompt', share: 'Share', shareLabel: 'Share recipe {n}', linkCopied: 'Recipe link copied', linkFail: 'Could not copy the link', start: '▶ Go step by step', resume: '▶ Continue ({a}/{b})' }
+    ko: { title: '레시피 분류', intro: '분류를 누르면 레시피가 펼쳐져요. 하나를 고르면 단계마다 복사할 프롬프트를 차례로 안내해요.', allPage: '레시피 {n}개 전체 보기 →', count: '{n}개', steps: '{n}단계', all: '전체', filters: '카테고리', input: '답변', open: '버튼 레시피 열기', close: '버튼 레시피 닫기', tab: '레시피', copy: '버튼 {n} 프롬프트 복사', share: '공유', shareLabel: '레시피 {n} 공유하기', linkCopied: '레시피 링크를 복사했어요', linkFail: '링크를 복사하지 못했어요', start: '▶ 단계별로 진행하기', resume: '▶ 이어서 하기 ({a}/{b})' },
+    en: { title: 'Recipe categories', intro: 'Tap a category to see its recipes. Pick one and it walks you through the prompt to copy at each step.', allPage: 'See all {n} recipes →', count: '{n}', steps: '{n} steps', all: 'All', filters: 'Categories', input: 'Answer', open: 'Open button recipes', close: 'Close button recipes', tab: 'RECIPES', copy: 'Copy button {n} prompt', share: 'Share', shareLabel: 'Share recipe {n}', linkCopied: 'Recipe link copied', linkFail: 'Could not copy the link', start: '▶ Go step by step', resume: '▶ Continue ({a}/{b})' }
   };
 
   var panel = document.getElementById('side-panel');
@@ -106,21 +106,18 @@
     return m ? { num: m[1], label: m[2] } : { num: '', label: s.trim() };
   }
 
+  // 2026-12-30 사이드바를 짧게: 레시피 전체를 늘어놓지 않고 분류 목록만 보여 줌.
+  // 분류를 누르면 그 분류의 레시피 이름만 펼쳐지고, 이름을 누르면 진행기(js/finder.js)가 열림.
+  // 맨 위 링크는 레시피 전체 페이지(/recipes/, 한국어 /ko/recipes/)
   function renderFilters(cats) {
     var t = TEXT[lang()];
-    filtersEl.setAttribute('aria-label', t.filters);
+    filtersEl.removeAttribute('role');
+    filtersEl.className = 'recipe-filters is-links';
     filtersEl.textContent = '';
-    [t.all].concat(cats.labels).forEach(function (label, i) {
-      var b = el('button', 'recipe-chip', label);
-      b.type = 'button';
-      b.setAttribute('aria-pressed', String(i - 1 === category));
-      b.addEventListener('click', function () {
-        category = i - 1;
-        render();
-        scroller.scrollTop = 0;
-      });
-      filtersEl.appendChild(b);
-    });
+    var a = el('a', 'panel-all-link', t.allPage.replace('{n}', rows.length));
+    a.href = (lang() === 'ko' ? '/ko' : '') + '/recipes/';
+    a.addEventListener('click', function () { if (window.gtag) gtag('event', 'recipes_open', { from: 'panel_all' }); });
+    filtersEl.appendChild(a);
   }
 
   function render() {
@@ -134,67 +131,48 @@
     renderFilters(cats);
 
     listEl.textContent = '';
-    rows.forEach(function (r, ri) {
-      if (category >= 0 && r[1] !== cats.keys[category]) return;
-      var d = recipe(r);
-      if (!d.name && !d.steps) return;
-      var no = recipeNo(r);
-      var li = el('li', 'recipe');
-      if (no) li.id = 'recipe-' + no;
-      if (no && no === target) li.classList.add('is-target');
-      var meta = el('div', 'recipe-meta');
-      meta.appendChild(el('span', 'recipe-no', d.no));
-      if (d.cat) meta.appendChild(el('span', 'recipe-cat', d.cat));
-      if (no) {
-        var sb = el('button', 'recipe-share');
-        sb.type = 'button';
-        sb.setAttribute('aria-label', t.shareLabel.replace('{n}', no));
-        sb.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
-        sb.appendChild(el('span', '', t.share));
-        sb.addEventListener('click', function () { share(no, d.name); });
-        meta.appendChild(sb);
-      }
-      li.appendChild(meta);
-      li.appendChild(el('h3', 'recipe-name', d.name));
-
-      var parts = d.steps.split('➔').map(function (s) { return s.trim(); }).filter(Boolean);
-      if (no) { // 진행기(js/finder.js)는 이 파일 다음에 실리므로, 누를 때 찾음
-        var run = el('button', 'recipe-run');
-        run.type = 'button';
-        var doneCount = parts.filter(function (x, xi) { return step(x).num && isDone(no, xi); }).length;
-        var total = parts.filter(function (x) { return step(x).num; }).length;
-        run.textContent = doneCount ? t.resume.replace('{a}', doneCount).replace('{b}', total) : t.start;
-        run.addEventListener('click', function () { if (window.Finder && window.Finder.recipe) window.Finder.recipe(no, 'panel'); });
-        li.appendChild(run);
-      }
-      var ol = el('ol', 'recipe-steps');
-      parts.forEach(function (s, si) {
-        var p = step(s);
-        var item = el('li', p.num ? 'recipe-step' : 'recipe-step is-input');
-        if (!p.num) {
-          item.appendChild(el('span', 'step-badge', t.input));
-          item.appendChild(el('span', 'step-label', p.label));
-        } else {
-          if (isDone(no, si)) item.classList.add('done');
-          var btn = el('button', 'step-btn');
-          btn.type = 'button';
-          btn.setAttribute('aria-label', t.copy.replace('{n}', p.num) + ' (' + p.label + ')');
-          btn.appendChild(el('span', 'step-badge', p.num));
-          btn.appendChild(el('span', 'step-label', p.label));
-          btn.insertAdjacentHTML('beforeend', '<svg class="step-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>');
-          btn.addEventListener('click', function () {
-            if (!window.ButtonApp) return;
-            window.ButtonApp.copyButton(parseInt(p.num, 10)).then(function (ok) {
-              if (!ok) return;
-              item.classList.add('done');
-              markDone(no, si, 'panel');
-            });
-          });
-          item.appendChild(btn);
+    listEl.className = 'recipe-list cat-list';
+    cats.keys.forEach(function (key, ci) {
+      var items = rows.filter(function (r) { var d = recipe(r); return r[1] === key && (d.name || d.steps); });
+      if (!items.length) return;
+      var li = el('li', 'cat-item' + (ci === category ? ' is-open' : ''));
+      var head = el('button', 'cat-head');
+      head.type = 'button';
+      head.setAttribute('aria-expanded', String(ci === category));
+      head.appendChild(el('span', 'cat-name', cats.labels[ci]));
+      head.appendChild(el('span', 'cat-count', t.count.replace('{n}', items.length)));
+      head.insertAdjacentHTML('beforeend', '<svg class="cat-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+      head.addEventListener('click', function () {
+        category = category === ci ? -1 : ci;
+        render();
+        // 펼친 분류 제목이 위쪽 '전체 보기' 줄 바로 아래에 오게 (열려 있던 다른 분류가 닫혀 위치가 바뀌므로 다시 잼)
+        var again = listEl.children[ci];
+        if (again && category === ci) {
+          var stuck = filtersEl.getBoundingClientRect().bottom - scroller.getBoundingClientRect().top;
+          var off = again.getBoundingClientRect().top - scroller.getBoundingClientRect().top - Math.max(stuck, 0) - 4;
+          scroller.scrollTop += off;
         }
-        ol.appendChild(item);
       });
-      li.appendChild(ol);
+      li.appendChild(head);
+      if (ci === category) {
+        var ol = el('ol', 'cat-recipes');
+        items.forEach(function (r) {
+          var d = recipe(r), no = recipeNo(r);
+          var total = d.steps.split('➔').filter(function (x) { return step(x).num; }).length;
+          var done = d.steps.split('➔').filter(function (x, xi) { return step(x).num && isDone(no, xi); }).length;
+          var item = el('li');
+          if (no) item.id = 'recipe-' + no;
+          var b = el('button', 'cat-recipe' + (no && no === target ? ' is-target' : '') + (done ? ' is-started' : ''));
+          b.type = 'button';
+          b.appendChild(el('span', 'cat-recipe-no', String(no || d.no)));
+          b.appendChild(el('span', 'cat-recipe-name', d.name));
+          b.appendChild(el('span', 'cat-recipe-sub', done ? done + '/' + total : t.steps.replace('{n}', total)));
+          b.addEventListener('click', function () { if (no && window.Finder && window.Finder.recipe) window.Finder.recipe(no, 'panel'); });
+          item.appendChild(b);
+          ol.appendChild(item);
+        });
+        li.appendChild(ol);
+      }
       listEl.appendChild(li);
     });
   }
@@ -263,6 +241,13 @@
     script.src = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?gid=' + SHEET_GID +
       '&headers=1&tqx=responseHandler:' + cb + '&_=' + Date.now();
     document.head.appendChild(script);
+  }
+
+  // 레시피 n이 든 분류 순번 (없으면 -1)
+  function catOf(n) {
+    var keys = categories().keys;
+    for (var i = 0; i < rows.length; i++) if (recipeNo(rows[i]) === n) return keys.indexOf(rows[i][1]);
+    return -1;
   }
 
   // 공유 링크로 들어오면 사이드바를 열고 그 레시피가 위에 오게 스크롤
@@ -347,7 +332,7 @@
     },
     // 사이드바를 열고 레시피 n으로 스크롤 (전체 카테고리로 바꿔서)
     open: function (n) {
-      target = n; category = -1; userScrolled = false;
+      target = n; category = catOf(n); userScrolled = false;
       render();
       setOpen(true);
       tab.classList.remove('peek');
@@ -356,6 +341,7 @@
   };
 
   try { var cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); if (cached && cached.length) rows = cached; } catch (e) {}
+  if (target) category = catOf(target);
   render();
   if (target) {
     setOpen(true);

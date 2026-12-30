@@ -1235,3 +1235,148 @@ button.dd-card:focus-visible .dd-front { outline: var(--focus-ring); outline-off
 .page-seo .header-inner > .theme-btn { margin-left: auto; margin-right: 8px; }
 /* 해/달 버튼이 들어가면서 헤더가 좁아짐: 460px 이하에선 레시피·예시 글자를 숨기고 아이콘만 */
 @media (max-width: 460px) { .recipes-btn span, .examples-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); } .recipes-btn, .examples-btn { padding: 0 9px; } }
+
+/* ===== 2026-12-30 홈 정리: 첫 화면 큰 검색창, 사용법 3단계 + 실제 예시, 버튼 90개 안내, /buttons/ 화면, 짧은 사이드바 ===== */
+/* 언어별로만 보이는 글 (사용법 예시) */
+html[lang="ko"] .only-en, html:not([lang="ko"]) .only-ko { display: none; }
+
+/* 첫 화면 큰 검색창 */
+.hero-search {
+  display: flex; align-items: center; gap: 8px;
+  width: min(100%, 34rem); margin: 1.2rem 0 0; padding: 6px 6px 6px 14px;
+  border: 1px solid rgba(236, 230, 218, .28); border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-background-card) 82%, transparent);
+  pointer-events: auto;
+}
+.hero-search:focus-within { border-color: var(--color-accent); outline: var(--focus-ring); outline-offset: 2px; }
+.hero-search svg { flex: none; width: 20px; height: 20px; color: var(--color-text-supporting); }
+.hero-search input {
+  flex: 1; min-width: 0; height: 40px; border: 0; background: transparent; color: var(--color-text-primary);
+  font: inherit; font-size: 1rem; outline: none;
+}
+.hero-search input::placeholder { color: var(--color-text-supporting); }
+.hero-search input::-webkit-search-cancel-button { display: none; }
+.hero-search button {
+  flex: none; height: 40px; padding: 0 1.1rem; border: 0; border-radius: var(--radius-full);
+  background: var(--color-accent); color: var(--color-on-accent); font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer;
+}
+.hero-search button:hover { background: var(--color-accent-strong); }
+.hero .make { margin-top: 1rem; }
+.hero .make-title { font-weight: 500; font-size: .85rem; color: var(--color-text-secondary); }
+
+/* 사용법 3단계 + 실제 예시 */
+.how-home, .buttons-cta { padding: clamp(28px, 6vh, 64px) 0 clamp(8px, 2vh, 24px); }
+.how-inner, .bcta-inner { width: min(100%, 980px); max-width: var(--rail-content-w, none); }
+.how-home .page-label, .buttons-cta .page-label, .bf-head .page-label { justify-content: flex-start; }
+.how-title, .bcta-title { font-size: clamp(1.3rem, 4.2vw, 2rem); margin: 0 0 .5rem; text-wrap: balance; }
+.how-lead, .bcta-lead { color: var(--color-text-secondary); max-width: 46ch; margin: 0 0 1.1rem; font-size: clamp(.9rem, 2.2vw, 1rem); }
+.how-steps { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.how-steps li {
+  display: flex; flex-direction: column; gap: 4px; padding: .9rem 1rem;
+  border: 1px solid var(--color-border); border-radius: var(--radius-container);
+  background: color-mix(in srgb, var(--color-background-card) 88%, transparent);
+  font-size: .9rem; color: var(--color-text-secondary); line-height: 1.5;
+}
+.how-steps strong { color: var(--color-text-primary); font-size: 1rem; }
+.how-no {
+  display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin-bottom: 4px;
+  border-radius: var(--radius-full); background: var(--color-accent-muted); color: var(--color-text-accent);
+  font-family: var(--font-family-code); font-size: .8rem; font-weight: 600;
+}
+.how-example {
+  padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-container);
+  background: color-mix(in srgb, var(--color-background-card) 92%, transparent);
+}
+.how-ex-title { font-weight: 700; margin: 0 0 .75rem; }
+.how-ex-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; align-items: start; }
+.how-ex-box { padding: .8rem .9rem; border-radius: var(--radius-element); background: var(--color-neutral); font-size: .88rem; line-height: 1.55; color: var(--color-text-secondary); }
+.how-ex-box.is-result { background: var(--color-background-surface); color: var(--color-text-primary); }
+.how-ex-box p { margin: 0 0 .4rem; }
+.how-ex-box ul { margin: 0 0 .6rem; padding-left: 1.1rem; }
+.how-ex-box li { margin: .1rem 0; }
+.how-ex-label { font-family: var(--font-family-code); font-size: .72rem !important; letter-spacing: .06em; color: var(--color-text-supporting); }
+.how-ex-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: .9rem; }
+@media (max-width: 700px) {
+  .how-steps, .how-ex-grid { grid-template-columns: 1fr; gap: 8px; }
+  .how-steps li { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; padding: .7rem .85rem; }
+  .how-steps li > span:last-child { flex-basis: 100%; }
+  .how-no { margin-bottom: 0; }
+}
+
+/* 레시피 168개 모두 보기: 링크가 된 뒤에도 버튼처럼 */
+a.recipes-home-all { display: inline-flex; align-items: center; text-decoration: none; }
+.recipes-home { min-height: 0; }
+
+/* 버튼 90개 안내 (첫 화면 아래쪽) */
+.bcta-groups { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.bcta-groups a {
+  display: flex; flex-direction: column; gap: 3px; height: 100%; padding: .85rem 1rem; text-decoration: none;
+  border: 1px solid var(--color-border); border-radius: var(--radius-container);
+  background: color-mix(in srgb, var(--color-background-card) 88%, transparent); color: var(--color-text-primary);
+  transition: border-color var(--duration-fast), background-color var(--duration-fast);
+}
+.bcta-groups a:hover { border-color: var(--color-border-emphasized); background: var(--color-background-surface); }
+.bcta-groups a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.bcta-range { font-family: var(--font-family-code); font-size: .75rem; color: var(--color-text-accent); }
+.bcta-groups small { font-size: .8rem; color: var(--color-text-supporting); }
+@media (max-width: 600px) { .bcta-groups { grid-template-columns: 1fr; gap: 8px; } .bcta-groups a { padding: .65rem .85rem; } }
+
+/* 첫 화면 맨 아래 푸터 (버튼 화면 안이 아니라 페이지 끝) */
+.site-footer.is-page-end { position: static; height: auto; padding-top: clamp(28px, 6vh, 56px); padding-bottom: max(20px, env(safe-area-inset-bottom, 0px)); text-align: center; }
+
+/* 버튼 90개 화면 (/buttons/) */
+.bf-head { width: min(100%, 980px); max-width: var(--rail-content-w, 980px); padding-top: clamp(20px, 5vh, 48px); }
+.bf-title { font-size: clamp(1.5rem, 5vw, 2.3rem); margin: 0 0 .4rem; }
+.bf-lead { color: var(--color-text-secondary); max-width: 52ch; font-size: clamp(.9rem, 2.2vw, 1rem); margin: 0 0 1rem; }
+.bf-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.bf-search {
+  display: flex; align-items: center; gap: 8px; flex: 1 1 240px; max-width: 360px; height: 44px; padding: 0 12px;
+  border: 1px solid var(--color-border); border-radius: var(--radius-full); background: var(--color-background-card);
+}
+.bf-search:focus-within { border-color: var(--color-accent); outline: var(--focus-ring); outline-offset: 2px; }
+.bf-search svg { flex: none; width: 18px; height: 18px; color: var(--color-text-supporting); }
+.bf-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--color-text-primary); font: inherit; font-size: 1rem; outline: none; }
+.bf-search input::placeholder { color: var(--color-text-supporting); }
+.bf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.bf-empty { margin: 1rem 0 0; color: var(--color-text-secondary); }
+.button-page[hidden] { display: none; }
+/* 이름으로 찾는 중: 화면을 꽉 채우지 않고 맞는 버튼만 촘촘히 */
+.buttons.is-searching .button-page { min-height: 0; }
+.buttons.is-searching .button-page.is-fitted .button-grid { grid-template-rows: none; grid-auto-rows: var(--tile-h); justify-content: start; }
+.page-dots[hidden] { display: none; }
+
+/* 헤더 '버튼' 링크: 지금 보는 화면이면 강조, 휴대폰에선 아이콘만 */
+.search-btn[aria-current="page"] { color: var(--color-text-primary); background: var(--color-overlay-pressed); }
+@media (max-width: 480px) {
+  .buttons-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .buttons-btn { padding: 0 9px; }
+}
+
+/* 짧아진 사이드바: 맨 위 '전체 보기' 링크 + 분류 목록(누르면 그 분류의 레시피 이름만 펼침) */
+.recipe-filters.is-links::after { display: none; }
+.panel-all-link { display: inline-flex; align-items: center; min-height: var(--size-element-md); padding: 0 var(--spacing-4); border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-on-accent); font-weight: 700; font-size: .9rem; text-decoration: none; }
+.panel-all-link:hover { background: var(--color-accent-strong); }
+.panel-all-link:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.cat-list { margin-top: 6px; }
+.cat-item { border-bottom: 1px solid var(--color-border-subtle); }
+.cat-head {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0 4px;
+  border: 0; background: none; color: var(--color-text-primary); font: inherit; font-weight: 700; font-size: 1rem; text-align: left; cursor: pointer;
+}
+.cat-head:hover .cat-name { text-decoration: underline; text-underline-offset: 3px; }
+.cat-head:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+.cat-name { flex: 1; min-width: 0; }
+.cat-count { font-family: var(--font-family-code); font-size: .75rem; font-weight: 400; color: var(--color-text-supporting); }
+.cat-chev { flex: none; width: 16px; height: 16px; color: var(--color-text-supporting); transition: transform var(--duration-fast); }
+.cat-item.is-open .cat-chev { transform: rotate(90deg); }
+.cat-recipes { list-style: none; margin: 0 0 10px; padding: 0; }
+.cat-recipe {
+  display: grid; grid-template-columns: 2.4em 1fr auto; align-items: baseline; gap: 8px; width: 100%; padding: 9px 6px;
+  border: 0; border-radius: var(--radius-element); background: none; color: var(--color-text-secondary); font: inherit; font-size: .92rem; text-align: left; cursor: pointer;
+}
+.cat-recipe:hover { background: var(--color-neutral); color: var(--color-text-primary); }
+.cat-recipe:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+.cat-recipe.is-target { background: var(--color-accent-muted); color: var(--color-text-primary); }
+.cat-recipe-no { font-family: var(--font-family-code); font-size: .75rem; color: var(--color-text-brand); }
+.cat-recipe-sub { font-size: .75rem; color: var(--color-text-supporting); white-space: nowrap; }
+.cat-recipe.is-started .cat-recipe-sub { color: var(--color-success); }

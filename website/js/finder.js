@@ -540,6 +540,16 @@
     c.addEventListener('click', function () { openSearch(c.textContent.trim(), c.getAttribute('data-chip')); });
   });
 
+  // 첫 화면 큰 검색창: 입력하고 찾기(또는 엔터)를 누르면 검색 창이 그 검색어로 열림. 비어 있으면 그냥 검색 창을 엶
+  var heroForm = document.getElementById('hero-search');
+  if (heroForm) heroForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var hi = document.getElementById('hero-search-input');
+    var q = hi ? hi.value.trim() : '';
+    openSearch(q, null, 'hero');
+    if (q) track('search_hero', { search_term: q.slice(0, 80) });
+  });
+
 
   // ===== (3) 레시피 진행기 =====
   // 레시피를 열면 단계 목록과 진행 막대를 보여 주고, 큰 버튼 하나로 "다음 단계"를 차례로 복사.
@@ -559,7 +569,7 @@
     var me = document.querySelector('script[src*="finder.js"]');
     var v = me && /\?v=([^&]+)/.exec(me.getAttribute('src'));
     var sc = document.createElement('script');
-    sc.src = 'data/examples.js' + (v ? '?v=' + v[1] : '');
+    sc.src = '/data/examples.js' + (v ? '?v=' + v[1] : '');
     sc.onload = function () { exState = 'ready'; if (runner.isOpen()) renderRunner(); };
     sc.onerror = function () { exState = 'failed'; };
     document.head.appendChild(sc);
@@ -886,10 +896,12 @@
     return shown;
   }
   function renderHomeRecipes() {
-    ['home-examples', 'examples-open'].forEach(function (id) {
+    ['home-examples', 'examples-open', 'how-examples'].forEach(function (id) {
       var exLink = document.getElementById(id);
       if (exLink) exLink.href = (lang() === 'ko' ? '/ko' : '') + '/examples/';
     });
+    var allLink = document.getElementById('home-recipes-all');
+    if (allLink && allLink.tagName === 'A') allLink.href = (lang() === 'ko' ? '/ko' : '') + '/recipes/';
     var box = document.getElementById('home-recipes');
     if (!box || !window.RecipePanel) return;
     var tx = t();
@@ -929,12 +941,12 @@
     if (tab) tab.click();
     track('recipes_open', { from: 'header' });
   });
+  // 첫 화면 "레시피 168개 모두 보기"는 레시피 전체 페이지(/recipes/, /ko/recipes/)로 가는 링크
   var allRecipes = document.getElementById('home-recipes-all');
-  if (allRecipes) allRecipes.addEventListener('click', function () {
-    var tab = document.getElementById('panel-tab');
-    if (tab && !document.body.classList.contains('panel-open')) tab.click();
-    track('recipes_open', { from: 'home' });
-  });
+  if (allRecipes) allRecipes.addEventListener('click', function () { track('recipes_open', { from: 'home' }); });
+  // 사용법 칸의 "이 레시피로 회의록 만들기": 예시와 같은 레시피를 진행기로 엶
+  var howTry = document.getElementById('how-try');
+  if (howTry) howTry.addEventListener('click', function () { openRunner(parseInt(howTry.getAttribute('data-recipe'), 10) || 91, 'home_how'); });
   renderHomeRecipes();
 
   // 언어를 바꾸거나 시트에서 프롬프트가 새로 오면 열린 창을 다시 그림
