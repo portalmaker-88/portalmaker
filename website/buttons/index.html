@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // 처음 오는 방문자는 한국어로 시작. 국기를 눌러(또는 언어별 페이지에서) 직접 고른 언어가 있으면 그 언어를 바로 적용
+    // (예전엔 첫 방문 때 자동으로 정한 언어도 저장했기 때문에, 직접 고른 표시 langPicked가 있을 때만 저장된 언어를 따름)
+    try { var l = localStorage.getItem('lang'); if (localStorage.getItem('langPicked') !== '1' || (l !== 'ko' && l !== 'en')) { l = 'ko'; localStorage.setItem('lang', l); } document.documentElement.lang = l; } catch (e) { document.documentElement.lang = 'ko'; }
+  </script>
+  <title>AI 프롬프트 버튼 90개 · 90 AI Prompt Buttons · BUTTON</title>
+  <meta name="application-name" content="BUTTON">
+  <meta name="apple-mobile-web-app-title" content="BUTTON">
+  <meta property="og:site_name" content="BUTTON">
+  <meta property="og:title" content="BUTTON · 90 AI prompt buttons">
+  <meta name="description" content="All 90 BUTTON prompts in one place, grouped and searchable. 업무용 AI 프롬프트 버튼 90개를 묶음과 검색으로 찾아 복사하세요. Tap a button to preview and copy its prompt for ChatGPT, Claude or Gemini.">
+  <link rel="canonical" href="https://button.backtohome.kr/buttons/">
+  <meta property="og:description" content="Get the results you want from AI with 90 buttons and 168 recipes, no prompt skills needed. Tap a button to copy its prompt.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://button.backtohome.kr/buttons/">
+  <meta property="og:image" content="https://button.backtohome.kr/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BUTTON logo with the line &quot;Let the buttons do the thinking. You just press.&quot;">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+  <link rel="icon" href="/assets/favicon-32.png?v=dev" type="image/png" sizes="32x32">
+  <link rel="icon" href="/assets/favicon.svg?v=dev" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=dev">
+  <link rel="stylesheet" href="/css/style.css?v=dev" data-theme-css>
+  <script src="/js/theme.js?v=dev"></script>
+  <script src="/js/ad-check.js?v=dev" defer></script>
+  <!-- Google Analytics (방문자 통계) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PKL37FCS8F"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-PKL37FCS8F');
+    // 페이지에 30초 넘게 머문 방문 세기 (한 번만 보냄)
+    setTimeout(function () { gtag('event', 'stay_30s'); }, 30000);
+  </script>
+  <!-- Google AdSense (자동 광고) -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2568905754072938"
+     crossorigin="anonymous"></script>
+</head>
+<body class="buttons-body">
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="Home" data-i18n-label="homeLabel"><svg class="logo-mark" viewBox="9 1 84 60" aria-hidden="true"><defs><radialGradient id="logo-glow"><stop offset="0" style="stop-color:var(--logo-glow)" stop-opacity=".55"/><stop offset="1" style="stop-color:var(--logo-glow)" stop-opacity="0"/></radialGradient><mask id="logo-cut"><path d="M20 11L82 32L20 53A6.3 21 0 0 1 20 11Z" fill="#fff"/><g stroke="#000" stroke-width="3.4"><path d="M27.74 58L45.74 6"/><path d="M42 58L60 6"/><path d="M55.02 58L73.02 6"/></g></mask></defs><g transform="rotate(8 50 32)"><path d="M20 11L82 32L20 53A6.3 21 0 0 1 20 11Z" style="fill:var(--logo-ink)" mask="url(#logo-cut)"/><ellipse cx="20" cy="32" rx="4.91" ry="16.8" style="fill:var(--logo-hole)"/><circle cx="86" cy="32" r="10.08" fill="url(#logo-glow)"/><circle cx="86" cy="32" r="4.2" style="fill:var(--logo-comet)"/></g></svg></a>
+      <div class="header-actions">
+      <button type="button" class="search-btn recipes-btn" id="recipes-open" aria-label="See all recipes" data-i18n-label="recipesNavLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h11M8 12h11M8 18h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="6" r="1.3" fill="currentColor"/><circle cx="4" cy="12" r="1.3" fill="currentColor"/><circle cx="4" cy="18" r="1.3" fill="currentColor"/></svg><span data-i18n="recipesNav">Recipes</span></button>
+      <a class="search-btn buttons-btn" aria-current="page" id="buttons-open" href="/buttons/" aria-label="See all 90 buttons" data-i18n-label="buttonsNavLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="7.5" height="4" rx="1.2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="5" width="7.5" height="4" rx="1.2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3.5" y="15" width="7.5" height="4" rx="1.2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="15" width="7.5" height="4" rx="1.2" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-i18n="buttonsNav">Buttons</span></a>
+      <a class="search-btn examples-btn" id="examples-open" href="/examples/" aria-label="See example results" data-i18n-label="examplesNavLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-i18n="examplesNav">Examples</span></a>
+      <button type="button" class="search-btn" id="search-open" aria-haspopup="dialog" aria-label="Search buttons and recipes" data-i18n-label="searchLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i18n="search">Search</span></button>
+      <button type="button" class="theme-btn" id="theme-btn" aria-label="밝게 보기" aria-pressed="false" title="밝게 / 어둡게"><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+      <div class="lang-switch" role="group" aria-label="Choose language" data-i18n-label="langLabel">
+        <button type="button" class="lang-btn" data-lang="ko" aria-pressed="true" aria-label="한국어" title="한국어"><svg viewBox="-36 -24 72 48" aria-hidden="true"><path d="M-36-24h72v48h-72z" fill="#fff"/><g transform="rotate(-56.3099325)"><g id="kr-b2"><path id="kr-b" d="M-6-26H6v2H-6zm0 3H6v2H-6zm0 3H6v2H-6z"/><use href="#kr-b" y="44"/></g><path stroke="#fff" d="M0,17v10"/><path fill="#cd2e3a" d="M0-12A12 12 0 0 1 0 12z"/><path fill="#0047a0" d="M0-12A12 12 0 0 0 0 12 6 6 0 0 0 0 0z"/><circle cy="-6" fill="#cd2e3a" r="6"/></g><g transform="rotate(-123.6900675)"><use href="#kr-b2"/><path stroke="#fff" d="M0-23.5v3M0,17v3.5M0,23.5v3"/></g></svg></button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" aria-label="English" title="English"><svg viewBox="0 0 57 19.5" preserveAspectRatio="none" aria-hidden="true"><rect width="57" height="19.5" fill="#fff"/><rect y="0" width="57" height="1.5" fill="#b22234"/><rect y="3" width="57" height="1.5" fill="#b22234"/><rect y="6" width="57" height="1.5" fill="#b22234"/><rect y="9" width="57" height="1.5" fill="#b22234"/><rect y="12" width="57" height="1.5" fill="#b22234"/><rect y="15" width="57" height="1.5" fill="#b22234"/><rect y="18" width="57" height="1.5" fill="#b22234"/><rect width="22.8" height="10.5" fill="#3c3b6e"/><circle cx="2.2" cy="2.0" r=".7" fill="#fff"/><circle cx="6.6" cy="2.0" r=".7" fill="#fff"/><circle cx="11.0" cy="2.0" r=".7" fill="#fff"/><circle cx="15.4" cy="2.0" r=".7" fill="#fff"/><circle cx="19.8" cy="2.0" r=".7" fill="#fff"/><circle cx="2.2" cy="5.6" r=".7" fill="#fff"/><circle cx="6.6" cy="5.6" r=".7" fill="#fff"/><circle cx="11.0" cy="5.6" r=".7" fill="#fff"/><circle cx="15.4" cy="5.6" r=".7" fill="#fff"/><circle cx="19.8" cy="5.6" r=".7" fill="#fff"/><circle cx="2.2" cy="9.2" r=".7" fill="#fff"/><circle cx="6.6" cy="9.2" r=".7" fill="#fff"/><circle cx="11.0" cy="9.2" r=".7" fill="#fff"/><circle cx="15.4" cy="9.2" r=".7" fill="#fff"/><circle cx="19.8" cy="9.2" r=".7" fill="#fff"/><circle cx="2.2" cy="12.8" r=".7" fill="#fff"/><circle cx="6.6" cy="12.8" r=".7" fill="#fff"/><circle cx="11.0" cy="12.8" r=".7" fill="#fff"/><circle cx="15.4" cy="12.8" r=".7" fill="#fff"/><circle cx="19.8" cy="12.8" r=".7" fill="#fff"/></svg></button>
+      </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 버튼 90개 화면 (2026-12-30 홈에서 분리). 버튼 이름은 tools/build_seo_pages.py update_home_tiles()가 index.html과 함께 맞춤 -->
+    <section class="bf-head container" aria-labelledby="bf-title">
+      <p class="page-label"><span class="page-label-kind" data-i18n="bctaKind">90 BUTTONS</span></p>
+      <h1 class="bf-title" id="bf-title" data-i18n="bfTitle">90 AI prompt buttons</h1>
+      <p class="bf-lead" data-i18n="bfLead">Each button is a prompt for one job. Tap one to see what it does, then copy it into your AI chat.</p>
+      <div class="bf-bar">
+        <label class="bf-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" id="bf-q" autocomplete="off" enterkeyhint="search" placeholder="Find by name or number" data-i18n-ph="bfPh" aria-label="Find a button" data-i18n-label="bfLabel"></label>
+        <div class="bf-chips" role="group" aria-label="Button groups" data-i18n-label="bfGroups">
+          <button type="button" class="recipe-chip" data-group="0" aria-pressed="true" data-i18n="bfAll">All</button>
+          <button type="button" class="recipe-chip" data-group="1" aria-pressed="false" data-i18n="g1">Start thinking</button>
+          <button type="button" class="recipe-chip" data-group="2" aria-pressed="false" data-i18n="g2">Analyze &amp; refine</button>
+          <button type="button" class="recipe-chip" data-group="3" aria-pressed="false" data-i18n="g3">Make the deliverable</button>
+        </div>
+      </div>
+      <p class="bf-empty" id="bf-empty" hidden data-i18n="bfEmpty">No button matches. Try the search at the top for recipes too.</p>
+    </section>
+
+    <section class="buttons" id="buttons" aria-label="Button list" data-i18n-label="buttonsLabel">
+      <div class="button-page container" id="page-1">
+        <p class="page-label"><span class="page-label-kind" data-i18n="g1">Start thinking</span> <span class="page-label-range">01 — 30</span> <span class="page-label-desc" data-i18n="g1d">Ideas · planning · research</span></p>
+        <ul class="button-grid">
+          <li><a class="tile" href="/prompts/1/" data-ko="자료 요약" data-en="Summarize"><span class="tile-num">01</span><span class="tile-label">Summarize</span></a></li>
+          <li><a class="tile" href="/prompts/2/" data-ko="고쳐 쓰기" data-en="Revise"><span class="tile-num">02</span><span class="tile-label">Revise</span></a></li>
+          <li><a class="tile" href="/prompts/3/" data-ko="아이디어 도출" data-en="Idea Brainstorm"><span class="tile-num">03</span><span class="tile-label">Idea Brainstorm</span></a></li>
+          <li><a class="tile" href="/prompts/4/" data-ko="문제 정의" data-en="Problem Define"><span class="tile-num">04</span><span class="tile-label">Problem Define</span></a></li>
+          <li><a class="tile" href="/prompts/5/" data-ko="타겟 분석" data-en="Target Persona"><span class="tile-num">05</span><span class="tile-label">Target Persona</span></a></li>
+          <li><a class="tile" href="/prompts/6/" data-ko="트렌드 분석" data-en="Trend Insight"><span class="tile-num">06</span><span class="tile-label">Trend Insight</span></a></li>
+          <li><a class="tile" href="/prompts/7/" data-ko="가치 제안" data-en="Value Prop"><span class="tile-num">07</span><span class="tile-label">Value Prop</span></a></li>
+          <li><a class="tile" href="/prompts/8/" data-ko="기획안 초안" data-en="Plan Draft"><span class="tile-num">08</span><span class="tile-label">Plan Draft</span></a></li>
+          <li><a class="tile" href="/prompts/9/" data-ko="역발상 기획" data-en="Reverse Idea"><span class="tile-num">09</span><span class="tile-label">Reverse Idea</span></a></li>
+          <li><a class="tile" href="/prompts/10/" data-ko="벤치마킹" data-en="Benchmarking"><span class="tile-num">10</span><span class="tile-label">Benchmarking</span></a></li>
+          <li><a class="tile" href="/prompts/11/" data-ko="키워드 추출" data-en="Keyword Mining"><span class="tile-num">11</span><span class="tile-label">Keyword Mining</span></a></li>
+          <li><a class="tile" href="/prompts/12/" data-ko="목차 설계" data-en="Outline Setup"><span class="tile-num">12</span><span class="tile-label">Outline Setup</span></a></li>
+          <li><a class="tile" href="/prompts/13/" data-ko="질문 리스트" data-en="Question List"><span class="tile-num">13</span><span class="tile-label">Question List</span></a></li>
+          <li><a class="tile" href="/prompts/14/" data-ko="가설 설정" data-en="Hypothesis Set"><span class="tile-num">14</span><span class="tile-label">Hypothesis Set</span></a></li>
+          <li><a class="tile" href="/prompts/15/" data-ko="고객 여정" data-en="User Journey"><span class="tile-num">15</span><span class="tile-label">User Journey</span></a></li>
+          <li><a class="tile" href="/prompts/16/" data-ko="비즈니스모델" data-en="Biz Model"><span class="tile-num">16</span><span class="tile-label">Biz Model</span></a></li>
+          <li><a class="tile" href="/prompts/17/" data-ko="네이밍 도출" data-en="Naming Ideas"><span class="tile-num">17</span><span class="tile-label">Naming Ideas</span></a></li>
+          <li><a class="tile" href="/prompts/18/" data-ko="카피 초안" data-en="Copy Draft"><span class="tile-num">18</span><span class="tile-label">Copy Draft</span></a></li>
+          <li><a class="tile" href="/prompts/19/" data-ko="스토리텔링" data-en="Storytelling"><span class="tile-num">19</span><span class="tile-label">Storytelling</span></a></li>
+          <li><a class="tile" href="/prompts/20/" data-ko="요구사항정의" data-en="Req Definition"><span class="tile-num">20</span><span class="tile-label">Req Definition</span></a></li>
+          <li><a class="tile" href="/prompts/21/" data-ko="시장규모추정" data-en="Market Sizing"><span class="tile-num">21</span><span class="tile-label">Market Sizing</span></a></li>
+          <li><a class="tile" href="/prompts/22/" data-ko="경쟁사 분석" data-en="Competitor Scan"><span class="tile-num">22</span><span class="tile-label">Competitor Scan</span></a></li>
+          <li><a class="tile" href="/prompts/23/" data-ko="핵심지표설정" data-en="KPI Setting"><span class="tile-num">23</span><span class="tile-label">KPI Setting</span></a></li>
+          <li><a class="tile" href="/prompts/24/" data-ko="설문문항설계" data-en="Survey Design"><span class="tile-num">24</span><span class="tile-label">Survey Design</span></a></li>
+          <li><a class="tile" href="/prompts/25/" data-ko="아젠다 도출" data-en="Meeting Agenda"><span class="tile-num">25</span><span class="tile-label">Meeting Agenda</span></a></li>
+          <li><a class="tile" href="/prompts/26/" data-ko="캠페인 기획" data-en="Campaign Idea"><span class="tile-num">26</span><span class="tile-label">Campaign Idea</span></a></li>
+          <li><a class="tile" href="/prompts/27/" data-ko="콘텐츠 주제" data-en="Content Topics"><span class="tile-num">27</span><span class="tile-label">Content Topics</span></a></li>
+          <li><a class="tile" href="/prompts/28/" data-ko="프로세스초안" data-en="Process Draft"><span class="tile-num">28</span><span class="tile-label">Process Draft</span></a></li>
+          <li><a class="tile" href="/prompts/29/" data-ko="예산안 초안" data-en="Budget Draft"><span class="tile-num">29</span><span class="tile-label">Budget Draft</span></a></li>
+          <li><a class="tile" href="/prompts/30/" data-ko="핵심배경요약" data-en="Context Brief"><span class="tile-num">30</span><span class="tile-label">Context Brief</span></a></li>
+        </ul>
+      </div>
+      <div class="button-page container" id="page-2">
+        <p class="page-label"><span class="page-label-kind" data-i18n="g2">Analyze &amp; refine</span> <span class="page-label-range">31 — 60</span> <span class="page-label-desc" data-i18n="g2d">Frameworks · review · polish</span></p>
+        <ul class="button-grid">
+          <li><a class="tile" href="/prompts/31/" data-ko="SWOT 분석" data-en="SWOT Analysis"><span class="tile-num">31</span><span class="tile-label">SWOT Analysis</span></a></li>
+          <li><a class="tile" href="/prompts/32/" data-ko="3C 분석" data-en="3C Analysis"><span class="tile-num">32</span><span class="tile-label">3C Analysis</span></a></li>
+          <li><a class="tile" href="/prompts/33/" data-ko="4P 믹스전략" data-en="4P Marketing"><span class="tile-num">33</span><span class="tile-label">4P Marketing</span></a></li>
+          <li><a class="tile" href="/prompts/34/" data-ko="근본원인분석" data-en="5 Whys Root"><span class="tile-num">34</span><span class="tile-label">5 Whys Root</span></a></li>
+          <li><a class="tile" href="/prompts/35/" data-ko="MECE 구조화" data-en="MECE Struct"><span class="tile-num">35</span><span class="tile-label">MECE Struct</span></a></li>
+          <li><a class="tile" href="/prompts/36/" data-ko="논리적 검증" data-en="Logic Check"><span class="tile-num">36</span><span class="tile-label">Logic Check</span></a></li>
+          <li><a class="tile" href="/prompts/37/" data-ko="악마의대변인" data-en="Devil Advocate"><span class="tile-num">37</span><span class="tile-label">Devil Advocate</span></a></li>
+          <li><a class="tile" href="/prompts/38/" data-ko="리스크 분석" data-en="Risk Matrix"><span class="tile-num">38</span><span class="tile-label">Risk Matrix</span></a></li>
+          <li><a class="tile" href="/prompts/39/" data-ko="예상질문방어" data-en="Q&amp;A Defense"><span class="tile-num">39</span><span class="tile-label">Q&amp;A Defense</span></a></li>
+          <li><a class="tile" href="/prompts/40/" data-ko="우선순위선정" data-en="Priority Matrix"><span class="tile-num">40</span><span class="tile-label">Priority Matrix</span></a></li>
+          <li><a class="tile" href="/prompts/41/" data-ko="타당성 검토" data-en="Feasibility"><span class="tile-num">41</span><span class="tile-label">Feasibility</span></a></li>
+          <li><a class="tile" href="/prompts/42/" data-ko="수치/근거보강" data-en="Data Backing"><span class="tile-num">42</span><span class="tile-label">Data Backing</span></a></li>
+          <li><a class="tile" href="/prompts/43/" data-ko="사례 및 예시" data-en="Case Examples"><span class="tile-num">43</span><span class="tile-label">Case Examples</span></a></li>
+          <li><a class="tile" href="/prompts/44/" data-ko="차별화 포인트" data-en="USP Sharpening"><span class="tile-num">44</span><span class="tile-label">USP Sharpening</span></a></li>
+          <li><a class="tile" href="/prompts/45/" data-ko="비용효율화" data-en="Cost Optimize"><span class="tile-num">45</span><span class="tile-label">Cost Optimize</span></a></li>
+          <li><a class="tile" href="/prompts/46/" data-ko="이해관계자분석" data-en="Stakeholder"><span class="tile-num">46</span><span class="tile-label">Stakeholder</span></a></li>
+          <li><a class="tile" href="/prompts/47/" data-ko="병목구간진단" data-en="Bottleneck Fix"><span class="tile-num">47</span><span class="tile-label">Bottleneck Fix</span></a></li>
+          <li><a class="tile" href="/prompts/48/" data-ko="대안 시나리오" data-en="Plan B Setup"><span class="tile-num">48</span><span class="tile-label">Plan B Setup</span></a></li>
+          <li><a class="tile" href="/prompts/49/" data-ko="법무/윤리점검" data-en="Legal &amp; Ethics"><span class="tile-num">49</span><span class="tile-label">Legal &amp; Ethics</span></a></li>
+          <li><a class="tile" href="/prompts/50/" data-ko="글로벌 현지화" data-en="Global Localize"><span class="tile-num">50</span><span class="tile-label">Global Localize</span></a></li>
+          <li><a class="tile" href="/prompts/51/" data-ko="핵심 3줄요약" data-en="3-Line Summary"><span class="tile-num">51</span><span class="tile-label">3-Line Summary</span></a></li>
+          <li><a class="tile" href="/prompts/52/" data-ko="두괄식 재구성" data-en="Top-Down Edit"><span class="tile-num">52</span><span class="tile-label">Top-Down Edit</span></a></li>
+          <li><a class="tile" href="/prompts/53/" data-ko="전문적 톤교정" data-en="Pro Tone Polish"><span class="tile-num">53</span><span class="tile-label">Pro Tone Polish</span></a></li>
+          <li><a class="tile" href="/prompts/54/" data-ko="설득력 극대화" data-en="Persuasion Up"><span class="tile-num">54</span><span class="tile-label">Persuasion Up</span></a></li>
+          <li><a class="tile" href="/prompts/55/" data-ko="쉬운 용어풀이" data-en="Plain Language"><span class="tile-num">55</span><span class="tile-label">Plain Language</span></a></li>
+          <li><a class="tile" href="/prompts/56/" data-ko="분량 2배확장" data-en="Deep Expansion"><span class="tile-num">56</span><span class="tile-label">Deep Expansion</span></a></li>
+          <li><a class="tile" href="/prompts/57/" data-ko="비교표 변환" data-en="Matrix Table"><span class="tile-num">57</span><span class="tile-label">Matrix Table</span></a></li>
+          <li><a class="tile" href="/prompts/58/" data-ko="스토리 보강" data-en="Hook &amp; Story"><span class="tile-num">58</span><span class="tile-label">Hook &amp; Story</span></a></li>
+          <li><a class="tile" href="/prompts/59/" data-ko="A/B안 비교" data-en="A/B Options"><span class="tile-num">59</span><span class="tile-label">A/B Options</span></a></li>
+          <li><a class="tile" href="/prompts/60/" data-ko="자체 품질검수" data-en="Self Critique"><span class="tile-num">60</span><span class="tile-label">Self Critique</span></a></li>
+        </ul>
+      </div>
+      <div class="button-page container" id="page-3">
+        <p class="page-label"><span class="page-label-kind" data-i18n="g3">Make the deliverable</span> <span class="page-label-range">61 — 90</span> <span class="page-label-desc" data-i18n="g3d">Reports · email · slides · content</span></p>
+        <ul class="button-grid">
+          <li><a class="tile" href="/prompts/61/" data-ko="원페이지보고" data-en="1-Page Report"><span class="tile-num">61</span><span class="tile-label">1-Page Report</span></a></li>
+          <li><a class="tile" href="/prompts/62/" data-ko="품의/기안문" data-en="Approval Doc"><span class="tile-num">62</span><span class="tile-label">Approval Doc</span></a></li>
+          <li><a class="tile" href="/prompts/63/" data-ko="공식 보고서" data-en="Formal Report"><span class="tile-num">63</span><span class="tile-label">Formal Report</span></a></li>
+          <li><a class="tile" href="/prompts/64/" data-ko="제안서 작성" data-en="Biz Proposal"><span class="tile-num">64</span><span class="tile-label">Biz Proposal</span></a></li>
+          <li><a class="tile" href="/prompts/65/" data-ko="PPT 슬라이드" data-en="Slide Deck"><span class="tile-num">65</span><span class="tile-label">Slide Deck</span></a></li>
+          <li><a class="tile" href="/prompts/66/" data-ko="발표 대본" data-en="Speech Script"><span class="tile-num">66</span><span class="tile-label">Speech Script</span></a></li>
+          <li><a class="tile" href="/prompts/67/" data-ko="엘리베이터피치" data-en="Elevator Pitch"><span class="tile-num">67</span><span class="tile-label">Elevator Pitch</span></a></li>
+          <li><a class="tile" href="/prompts/68/" data-ko="업무 이메일" data-en="Biz Email"><span class="tile-num">68</span><span class="tile-label">Biz Email</span></a></li>
+          <li><a class="tile" href="/prompts/69/" data-ko="콜드 메일" data-en="Cold Email"><span class="tile-num">69</span><span class="tile-label">Cold Email</span></a></li>
+          <li><a class="tile" href="/prompts/70/" data-ko="사과/해명문" data-en="Apology Letter"><span class="tile-num">70</span><span class="tile-label">Apology Letter</span></a></li>
+          <li><a class="tile" href="/prompts/71/" data-ko="회의록 정리" data-en="Meeting Minute"><span class="tile-num">71</span><span class="tile-label">Meeting Minute</span></a></li>
+          <li><a class="tile" href="/prompts/72/" data-ko="보도자료" data-en="Press Release"><span class="tile-num">72</span><span class="tile-label">Press Release</span></a></li>
+          <li><a class="tile" href="/prompts/73/" data-ko="공지사항" data-en="Notice Post"><span class="tile-num">73</span><span class="tile-label">Notice Post</span></a></li>
+          <li><a class="tile" href="/prompts/74/" data-ko="SNS 카드뉴스" data-en="SNS Carousel"><span class="tile-num">74</span><span class="tile-label">SNS Carousel</span></a></li>
+          <li><a class="tile" href="/prompts/75/" data-ko="블로그 포스팅" data-en="Blog Article"><span class="tile-num">75</span><span class="tile-label">Blog Article</span></a></li>
+          <li><a class="tile" href="/prompts/76/" data-ko="영상 스크립트" data-en="Video Script"><span class="tile-num">76</span><span class="tile-label">Video Script</span></a></li>
+          <li><a class="tile" href="/prompts/77/" data-ko="뉴스레터" data-en="Newsletter"><span class="tile-num">77</span><span class="tile-label">Newsletter</span></a></li>
+          <li><a class="tile" href="/prompts/78/" data-ko="랜딩페이지" data-en="Landing Page"><span class="tile-num">78</span><span class="tile-label">Landing Page</span></a></li>
+          <li><a class="tile" href="/prompts/79/" data-ko="광고 카피" data-en="Ad Copy Set"><span class="tile-num">79</span><span class="tile-label">Ad Copy Set</span></a></li>
+          <li><a class="tile" href="/prompts/80/" data-ko="FAQ 생성" data-en="FAQ Builder"><span class="tile-num">80</span><span class="tile-label">FAQ Builder</span></a></li>
+          <li><a class="tile" href="/prompts/81/" data-ko="응대 매뉴얼" data-en="CS Playbook"><span class="tile-num">81</span><span class="tile-label">CS Playbook</span></a></li>
+          <li><a class="tile" href="/prompts/82/" data-ko="체크리스트" data-en="Checklist"><span class="tile-num">82</span><span class="tile-label">Checklist</span></a></li>
+          <li><a class="tile" href="/prompts/83/" data-ko="액션플랜(WBS)" data-en="Action WBS"><span class="tile-num">83</span><span class="tile-label">Action WBS</span></a></li>
+          <li><a class="tile" href="/prompts/84/" data-ko="OKR 수립" data-en="OKR Setting"><span class="tile-num">84</span><span class="tile-label">OKR Setting</span></a></li>
+          <li><a class="tile" href="/prompts/85/" data-ko="업무 매뉴얼" data-en="SOP Manual"><span class="tile-num">85</span><span class="tile-label">SOP Manual</span></a></li>
+          <li><a class="tile" href="/prompts/86/" data-ko="계약/협약항목" data-en="Contract Term"><span class="tile-num">86</span><span class="tile-label">Contract Term</span></a></li>
+          <li><a class="tile" href="/prompts/87/" data-ko="인터뷰질문지" data-en="Interview Guide"><span class="tile-num">87</span><span class="tile-label">Interview Guide</span></a></li>
+          <li><a class="tile" href="/prompts/88/" data-ko="엑셀 수식/구조" data-en="Excel Formula"><span class="tile-num">88</span><span class="tile-label">Excel Formula</span></a></li>
+          <li><a class="tile" href="/prompts/89/" data-ko="자동화 코드" data-en="Auto Script"><span class="tile-num">89</span><span class="tile-label">Auto Script</span></a></li>
+          <li><a class="tile" href="/prompts/90/" data-ko="시각화차트코드" data-en="Mermaid Chart"><span class="tile-num">90</span><span class="tile-label">Mermaid Chart</span></a></li>
+        </ul>
+        <footer class="site-footer">
+          <p>&copy; <span id="year"></span> BUTTON. All rights reserved. <span class="footer-links"><a href="/buttons/">Buttons</a> · <a href="/prompts/">Prompts</a> · <a href="/recipes/">Recipes</a> · <a href="/ko/" hreflang="ko">버튼 한국어</a> · <a href="/ko/prompts/">프롬프트</a> · <a href="/ko/recipes/">레시피</a> · <a href="/ko/support/">지원사업 공고</a></span></p>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- 오른쪽 위치 표시: 지금 보고 있는 버튼 화면 (누르면 그 화면으로 이동) -->
+  <nav class="page-dots" aria-label="Button screens" data-i18n-label="dotsLabel">
+    <a href="#page-1" aria-label="버튼 01–30">01</a>
+    <a href="#page-2" aria-label="버튼 31–60">31</a>
+    <a href="#page-3" aria-label="버튼 61–90">61</a>
+  </nav>
+
+  <!-- 왼쪽 사이드바: 버튼 레시피 (내용은 js/side-panel.js). 열려 있어도 메인 화면 버튼은 그대로 누를 수 있음 -->
+  <aside class="side-panel" id="side-panel" aria-labelledby="side-panel-title" aria-hidden="true" inert>
+    <div class="side-panel-scroll" tabindex="-1">
+      <h2 class="side-panel-title" id="side-panel-title"></h2>
+      <p class="side-panel-intro" id="side-panel-intro"></p>
+      <div class="recipe-filters" id="recipe-filters" role="group"></div>
+      <ol class="recipe-list" id="recipe-list"></ol>
+    </div>
+  </aside>
+  <!-- 여닫는 탭: 닫혀 있으면 화면 왼쪽 끝, 열려 있으면 사이드바 오른쪽 끝(스크롤바 옆)에 붙어 있음 -->
+  <button type="button" class="panel-tab" id="panel-tab" aria-controls="side-panel" aria-expanded="false" aria-label="버튼 레시피 열기">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="panel-tab-label" id="panel-tab-label" aria-hidden="true">레시피</span>
+  </button>
+
+  <script src="/js/main.js?v=dev"></script>
+  <script src="/js/i18n.js?v=dev"></script>
+  <script src="/js/flow-bg.js?v=dev"></script>
+  <script src="/data/recipes.js?v=20261104"></script>
+  <script src="/js/side-panel.js?v=dev"></script>
+  <script src="/js/feedback.js?v=dev"></script>
+  <script src="/js/ai-open.js?v=dev"></script>
+  <script src="/js/personas.js?v=dev"></script>
+  <script src="/js/finder.js?v=dev"></script>
+  <script src="/js/buttons-filter.js?v=dev"></script>
+</body>
+</html>

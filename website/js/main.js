@@ -63,10 +63,21 @@ document.getElementById('year').textContent = new Date().getFullYear();
 // 버튼 너비는 그 칸 너비의 WIDTH_SCALE(2/3)로 줄여 가운데 정렬
 (() => {
   const pages = [...document.querySelectorAll('.button-page')];
-  if (!pages.length) return;
+  const root = document.documentElement;
+  // 첫 화면(2026-12-30부터 버튼 화면이 /buttons/로 옮겨 가 여기 버튼은 숨겨져 있음):
+  // 버튼 화면이 넓은 화면에서 차지하던 폭(화면의 약 2/3, 최대 940px)으로 글 폭을 맞춰 좌우 배너 광고 자리를 비워 둠
+  function railOnly() {
+    const w = root.clientWidth;
+    if (w >= 1000) root.style.setProperty('--rail-content-w', Math.min(940, Math.round(w * 0.66)) + 'px');
+    else root.style.removeProperty('--rail-content-w');
+  }
+  if (!pages.some((p) => p.offsetParent)) { railOnly(); addEventListener('resize', railOnly); return; }
   const RATIO = 3, MIN_H = 36, MAX_H = 96, WIDTH_SCALE = 2 / 3, PHONE_WIDTH_SCALE = 0.8, MAX_PAGE_W = 1440;
   function fit() {
-    const page = pages[0], grid = page.querySelector('.button-grid');
+    // 버튼 화면에서 이름으로 찾는 중이면 화면 높이가 줄어 다시 재면 버튼이 납작해짐 → 찾기 전 크기를 그대로 씀
+    if (document.querySelector('.buttons.is-searching')) return;
+    // 버튼 화면(/buttons/)에서 묶음 거르기로 숨긴 화면은 크기를 잴 수 없으므로 보이는 화면으로 계산
+    const page = pages.find((p) => p.offsetParent) || pages[0], grid = page.querySelector('.button-grid');
     const n = grid.children.length;
     const cs = getComputedStyle(page), gs = getComputedStyle(grid);
     const label = page.querySelector('.page-label');
@@ -102,12 +113,27 @@ document.getElementById('year').textContent = new Date().getFullYear();
     });
     // 첫 화면 글씨와 레시피 화면도 버튼 화면과 같은 폭으로 맞춤 (넓은 화면에서만).
     // 레시피 화면(2026-12 추가)이 버튼 화면보다 넓어 좌우 배너 자리를 침범하면 광고가 다시 나타났다 사라짐
-    const root = document.documentElement;
     if (root.clientWidth >= 1000) root.style.setProperty('--rail-content-w', pages[0].style.maxWidth);
     else root.style.removeProperty('--rail-content-w');
   }
   fit();
   addEventListener('resize', fit);
+  document.addEventListener('buttons:filtered', fit);
+})();
+
+// 첫 화면 아래 안내: 숨겨진 칸(영어 화면의 지원사업 등)은 건너뛰고 바로 다음에 보이는 칸으로
+(() => {
+  const cue = document.getElementById('scroll-cue');
+  const hero = document.querySelector('.hero');
+  if (!cue || !hero) return;
+  cue.addEventListener('click', (e) => {
+    let next = hero.nextElementSibling;
+    while (next && (next.hidden || !next.offsetHeight)) next = next.nextElementSibling;
+    if (!next) return;
+    e.preventDefault();
+    const y = next.getBoundingClientRect().top + scrollY - document.querySelector('.site-header').offsetHeight;
+    scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
 })();
 
 // 오른쪽 위치 표시: 버튼 화면이 보일 때만 나타나고, 지금 화면의 번호를 강조

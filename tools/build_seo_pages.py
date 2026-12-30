@@ -790,6 +790,10 @@ def sitemap():
     <loc>{SITE}/how-to-use.html</loc>
     <lastmod>{TODAY}</lastmod>
     <priority>0.6</priority>
+  </url>""", f"""  <url>
+    <loc>{SITE}/buttons/</loc>
+    <lastmod>{TODAY}</lastmod>
+    <priority>0.8</priority>
   </url>"""]
     urls += pair("prompts/", "0.9") + pair("recipes/", "0.9") + pair("examples/", "0.8") + pair("support/", "0.8")
     for n in buttons:
@@ -803,9 +807,13 @@ def sitemap():
     return len(urls)
 
 
-# ---------- 첫 화면 버튼: 실제 이름 + 버튼 페이지 링크 ----------
+# ---------- 첫 화면(숨긴 버튼)과 버튼 90개 화면(/buttons/): 실제 이름 + 버튼 페이지 링크 ----------
 def update_home_tiles():
-    p = WEB / "index.html"
+    for p in (WEB / "index.html", WEB / "buttons" / "index.html"):
+        update_tiles(p)
+
+
+def update_tiles(p):
     s = p.read_text(encoding="utf-8")
     i = iter(range(1, 91))
 
